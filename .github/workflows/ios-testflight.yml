@@ -44,11 +44,8 @@ jobs:
       - name: Decode distribution certificate (runner temp only)
         run: |
           umask 077
-          B64=$(printf '%s' "$IOS_DIST_P12" | LC_ALL=C tr -cd 'A-Za-z0-9+/=')
-          echo "base64 chars: ${#IOS_DIST_P12} raw, ${#B64} after stripping non-base64 bytes; A=${#IOS_DIST_P12_A} B=${#IOS_DIST_P12_B}"
-          python3 tools/b64_diag.py IOS_DIST_P12_A IOS_DIST_P12_B
-          printf '%s' "$B64" | base64 --decode > "$RUNNER_TEMP/in.p12"
-          echo "p12 sha256: $(shasum -a 256 "$RUNNER_TEMP/in.p12" | cut -c1-64)  parts: ${#IOS_DIST_P12} chars"
+          # Expected SHA-256 of the distribution .p12 (a checksum, not a secret).
+          python3 tools/b64_diag.py "$RUNNER_TEMP/in.p12" 8369f43077e70adba6422b14a707a406fc5772b10781e6dbbab9c59f82b04b14
           # Re-pack with the system LibreSSL so the macOS keychain accepts the format; this also checks the password.
           /usr/bin/openssl pkcs12 -in "$RUNNER_TEMP/in.p12" -passin env:IOS_DIST_P12_PASSWORD -nodes -out "$RUNNER_TEMP/dist.pem"
           /usr/bin/openssl x509 -in "$RUNNER_TEMP/dist.pem" -noout -subject -enddate
