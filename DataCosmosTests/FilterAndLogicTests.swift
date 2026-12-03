@@ -219,6 +219,18 @@ final class LayoutAndPaletteTests: XCTestCase {
         XCTAssertNotEqual(CosmosLayout.stars(galaxyNo: 3, count: 50), CosmosLayout.stars(galaxyNo: 4, count: 50))
     }
 
+    func testShortLabelsAndImportance() throws {
+        XCTAssertEqual(Dataset.parentheticalAcronym(in: "Medical Information Mart for Intensive Care (MIMIC-IV)"), "MIMIC-IV")
+        XCTAssertNil(Dataset.parentheticalAcronym(in: "Something (with a long explanation inside)"))
+        let c = try Fixtures.bundledCatalog()
+        for d in c.datasets {
+            let en = d.shortLabel(preferChinese: false)
+            XCTAssertFalse(en.isEmpty, d.id)
+            XCTAssertLessThanOrEqual(en.count, d.nameEn.count, d.id)
+            XCTAssertTrue((0...1).contains(d.importance), d.id)
+        }
+    }
+
     func testGalaxyPaletteAvoidsSemanticColors() {
         XCTAssertEqual(Palette.galaxies.map(\.no), Array(1...11))
         for g in Palette.galaxies {

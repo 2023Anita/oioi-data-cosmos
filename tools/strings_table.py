@@ -13,9 +13,6 @@ T = {
     "OiOi 数据星图 · Data Cosmos": ("OiOi Data Cosmos", "OiOi データ星図 · Data Cosmos"),
     "关于与隐私": ("About & Privacy", "このアプリとプライバシー"),
     "3D 星图": ("3D star map", "3D 星図"),
-    "切换到 2D 星图": ("Switch to 2D map", "2D 星図に切り替え"),
-    "切换到 3D 星图": ("Switch to 3D map", "3D 星図に切り替え"),
-    "用下方“列表”按钮浏览本星系全部数据库": ("Use the list button below to browse every database in this galaxy", "下の「リスト」ボタンでこの銀河のすべてのデータベースを閲覧できます"),
 
     # 首页
     "%lld 个医学数据库 · %lld 个星系 · 核验于 %@": ("%lld medical databases · %lld galaxies · verified %@", "医療データベース %lld 件 · 銀河 %lld 個 · 確認日 %@"),
@@ -27,12 +24,9 @@ T = {
     "中国可申请 %lld": ("Open to China %lld", "中国から申請可 %lld"),
     "大模型可以": ("Cloud LLM OK", "クラウド LLM 可"),
     "大模型可以 %lld": ("Cloud LLM OK %lld", "クラウド LLM 可 %lld"),
-    "本星系列表": ("List this galaxy", "この銀河の一覧"),
-    "星系 %lld / 11": ("Galaxy %lld / 11", "銀河 %lld / 11"),
     "星系 %lld": ("Galaxy %lld", "銀河 %lld"),
     "星系": ("Galaxy", "銀河"),
     "%lld 个库": ("%lld databases", "%lld 件"),
-    "%lld 个库 · 光环颜色 = 中国可及性": ("%lld databases · ring color = access from China", "%lld 件 · リングの色 = 中国からのアクセス"),
     "馆长推荐 · 本星系准入最低": ("Curator's pick · easiest access in this galaxy", "館長のおすすめ · この銀河で最も申請しやすい"),
     "数据库": ("Databases", "データベース"),
 
@@ -242,10 +236,31 @@ T = {
     "代码以 MIT 许可开源；图标、星图馆长水豚等美术作品保留所有权利。": (
         "Code is open source under the MIT License; the icon, the curator capybara and other artwork are all rights reserved.",
         "コードは MIT ライセンスで公開。アイコンや館長カピバラなどのアートワークは著作権を留保します。"),
+    # b7：星图交互 / 视图切换 / 图例 / 语言
+    "切换到“列表”可逐个浏览本星系全部数据库": ("Switch to List to browse every database in this galaxy one by one", "「リスト」に切り替えると、この銀河のすべてのデータベースを順に閲覧できます"),
+    "复位视角": ("Reset view", "視点をリセット"),
+    "拖动旋转 · 双指缩放 · 轻点星球": ("Drag to rotate · pinch to zoom · tap a planet", "ドラッグで回転 · ピンチで拡大 · 惑星をタップ"),
+    "关闭": ("Close", "閉じる"),
+    "查看详情": ("View details", "詳細を見る"),
+    "列表": ("List", "リスト"),
+    "图例": ("Legend", "凡例"),
+    "图例与关于": ("Legend & About", "凡例とこのアプリ"),
+    "完成": ("Done", "完了"),
+    "光环颜色 = 中国可及性": ("Ring color = access from China", "リングの色 = 中国からのアクセス"),
+    "星图怎么看": ("Reading the map", "星図の見方"),
+    "星球越大，数据规模越大": ("Bigger planet = larger dataset", "惑星が大きいほどデータ規模が大きい"),
+    "越靠近星系中心，越容易申请": ("Closer to the galaxy core = easier to access", "銀河の中心に近いほど申請しやすい"),
+    "默认只显示最重要的几个名称，轻点星球显示名称": ("Only the most important names are shown; tap a planet to see its name", "重要な名前だけを表示します。惑星をタップすると名前が出ます"),
+    "语言": ("Language", "言語"),
+    "跟随系统": ("System", "システム"),
+    "原文为中文": ("Original text in Chinese", "原文は中国語"),
+    "库的描述与申请步骤目前只有中文原文；界面、星系名、准入等级、可及性与大模型许可等标签已有中英日三语。": (
+        "Database descriptions and access steps are currently available in the original Chinese only; the interface and labels such as galaxy names, access tiers, access from China and LLM permissions are in Chinese, English and Japanese.",
+        "データベースの説明と申請手順は現在、中国語の原文のみです。画面と、銀河名・アクセス区分・中国からのアクセス・LLM 利用可否などのラベルは中国語・英語・日本語に対応しています。"),
 }
 
 # 非键（字符串拼接用的格式串）：不进入 String Catalog
-IGNORE = {"%@ %@", "%@ — %@"}
+IGNORE = {"%@ %@", "%@ — %@", "中文", "日本語"}  # 中文 / 日本語：语言选项用各自文字显示（verbatim），不翻译
 
 INFO_PLIST = {
     "CFBundleDisplayName": ("数据星图", "Data Cosmos", "データ星図"),

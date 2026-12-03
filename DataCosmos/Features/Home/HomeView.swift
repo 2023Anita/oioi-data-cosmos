@@ -5,18 +5,25 @@
 
 import SwiftUI
 
+enum CosmosMode: String, CaseIterable, Identifiable {
+    case cosmos3D = "3d"
+    case list
+    var id: String { rawValue }
+}
+
 struct HomeView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.locale) private var locale
     @Environment(\.horizontalSizeClass) private var hSize
-    @AppStorage("dc.prefer2D") private var prefer2D = false
+    @AppStorage("dc.cosmosMode") private var modeRaw = CosmosMode.cosmos3D.rawValue
 
     @State private var query = ""
     @State private var flyRequest: String?
     @State private var showList = false
+    @State private var showLegend = false
     @State private var listFilter = DatasetFilter()
     @State private var listTitle: LocalizedStringKey = "数据库"
 
+    private var mode: CosmosMode { CosmosMode(rawValue: modeRaw) ?? .cosmos3D }
     private var galaxy: GalaxyInfo? { model.catalog.galaxies.first { $0.no == model.selectedGalaxy } }
 
     var body: some View {
@@ -27,20 +34,30 @@ struct HomeView: View {
                 searchField
                 if query.isEmpty {
                     quickChips
-                    galaxyHeader
-                    CosmosContainer(galaxyNo: model.selectedGalaxy,
-                                    datasets: model.datasetsInSelectedGalaxy,
-                                    flyRequest: $flyRequest,
-                                    prefer2D: prefer2D) { id in
-                        model.open(.dataset(id), in: .cosmos)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.card, style: .continuous))
-                    GalaxySwitcher(selected: model.selectedGalaxy, galaxies: model.catalog.galaxies) {
-                        model.selectGalaxy($0)
-                    }
-                    if let pick = CuratorPick.pick(in: model.datasetsInSelectedGalaxy) {
-                        CuratorCard(dataset: pick) { model.open(.dataset(pick.id), in: .cosmos) }
+                    switch mode {
+                    case .cosmos3D:
+                        CosmosContainer(galaxy: galaxy,
+                                        datasets: model.datasetsInSelectedGalaxy,
+                                        flyRequest: $flyRequest) { id in
+                            model.open(.dataset(id), in: .cosmos)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 260, maxHeight: .infinity)
+                        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.card, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: DesignTokens.Radius.card, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
+                        GalaxySwitcher(selected: model.selectedGalaxy, galaxies: model.catalog.galaxies) {
+                            model.selectGalaxy($0)
+                        }
+                        if let pick = CuratorPick.pick(in: model.datasetsInSelectedGalaxy) {
+                            CuratorCard(dataset: pick) { model.open(.dataset(pick.id), in: .cosmos) }
+                        }
+                    case .list:
+                        GalaxySwitcher(selected: model.selectedGalaxy, galaxies: model.catalog.galaxies) {
+                            model.selectGalaxy($0)
+                        }
+                        CosmosListView(galaxies: model.catalog.galaxies, selectedGalaxy: model.selectedGalaxy) { id in
+                            model.open(.dataset(id), in: .cosmos)
+                        }
                     }
                 } else {
                     SearchResultsList(query: query) { id in
@@ -61,62 +78,77 @@ struct HomeView: View {
             .presentationDetents([.medium, .large])
             .presentationBackground(.ultraThinMaterial)
         }
+        .sheet(isPresented: $showLegend) {
+            LegendSheet {
+                showLegend = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { model.open(.about, in: .cosmos) }
+            }
+            .presentationDetents([.large])
+            .presentationBackground(.ultraThinMaterial)
+        }
     }
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 10) {
+        HStack(alignment: .center, spacing: 8) {
             Image("CuratorCapybara")
                 .resizable().scaledToFill()
-                .frame(width: 40, height: 40)
+                .frame(width: 36, height: 36)
                 .clipShape(Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
-                Text("OiOi 数据星图").font(.subheadline.weight(.bold))
-                Text(verbatim: "DATA COSMOS").font(.caption2.weight(.semibold)).kerning(1.5)
+                Text("OiOi 数据星图").font(.subheadline.weight(.bold)).lineLimit(1).minimumScaleFactor(0.8)
+                Text(verbatim: "DATA COSMOS").font(.caption2.weight(.semibold)).kerning(1.2)
                     .foregroundStyle(DesignTokens.Colors.ink3)
+                    .lineLimit(1)
             }
-            Spacer()
-            Button { prefer2D.toggle() } label: {
-                Image(systemName: prefer2D ? "cube.transparent" : "square.grid.3x3.topleft.filled")
-                    .frame(width: 40, height: 40)
-            }
-            .glassButton()
-            .dynamicTypeSize(...DesignTokens.TypeCap.controls)
-            .accessibilityLabel(prefer2D ? Text("切换到 3D 星图") : Text("切换到 2D 星图"))
-            Button { model.open(.about, in: .cosmos) } label: {
-                Image(systemName: "info.circle").frame(width: 40, height: 40)
-            }
-            .glassButton()
-            .dynamicTypeSize(...DesignTokens.TypeCap.controls)
-            .accessibilityLabel(Text("关于与隐私"))
+            .layoutPriority(0)
+            Spacer(minLength: 4)
+            ModeToggle(mode: Binding(get: { mode }, set: { m in withAnimation(DesignTokens.Motion.spring) { modeRaw = m.rawValue } }))
+                .layoutPriority(1)
+            legendButton
+                .layoutPriority(1)
         }
         .padding(.top, 6)
     }
 
-    private var searchField: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("星图").font(DesignTokens.Typography.hero)
-            Text("\(model.catalog.datasets.count) 个医学数据库 · \(model.catalog.galaxies.count) 个星系 · 核验于 \(model.catalog.verifiedAt ?? "—")")
-                .font(.caption)
-                .foregroundStyle(DesignTokens.Colors.ink2)
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(DesignTokens.Colors.ink3)
-                TextField("搜索库名、变量、专科…", text: $query)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .submitLabel(.search)
-                if !query.isEmpty {
-                    Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(DesignTokens.Colors.ink3)
-                        .accessibilityLabel(Text("清除搜索"))
-                }
+    /// “图例”按钮：宽度够时带文字，不够时只显示图标。
+    private var legendButton: some View {
+        Button { showLegend = true } label: {
+            ViewThatFits(in: .horizontal) {
+                Label("图例", systemImage: "info.circle")
+                    .font(DesignTokens.Typography.buttonSmall)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.horizontal, 12)
+                    .frame(height: 36)
+                Image(systemName: "info.circle")
+                    .font(.body.weight(.semibold))
+                    .frame(width: 36, height: 36)
             }
-            .padding(.horizontal, 14)
-            .frame(height: 44)
-            .glassCard(cornerRadius: 22, interactive: true)
+            .glassCard(cornerRadius: 18, interactive: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DesignTokens.TypeCap.controls)
+        .accessibilityLabel(Text("图例与关于"))
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(DesignTokens.Colors.ink3)
+            TextField("搜索库名、变量、专科…", text: $query)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+            if !query.isEmpty {
+                Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(DesignTokens.Colors.ink3)
+                    .accessibilityLabel(Text("清除搜索"))
+            }
+        }
+        .padding(.horizontal, 14)
+        .frame(height: 44)
+        .glassCard(cornerRadius: 22, interactive: true)
     }
 
     /// 全目录快捷筛选（点开为列表）
@@ -130,11 +162,9 @@ struct HomeView: View {
                 quickChip(Text("直接下载 \(open)"), title: "直接下载", color: DesignTokens.Colors.tier(.openDownload)) { f in f.maxTier = .openDownload }
                 quickChip(Text("中国可申请 \(cn)"), title: "中国可申请", color: DesignTokens.Colors.ring(.green)) { f in f.rings = [.green] }
                 quickChip(Text("大模型可以 \(llm)"), title: "大模型可以", color: DesignTokens.Colors.llm(.allowed)) { f in f.llmUse = [.allowed] }
-                quickChip(Text("本星系列表"), title: LocalizedStringKey(galaxy?.nameZh ?? "数据库"), color: DesignTokens.Colors.galaxy(model.selectedGalaxy)) { f in
-                    f.galaxies = [model.selectedGalaxy]
-                }
             }
         }
+        .scrollClipDisabled()
     }
 
     private func quickChip(_ label: Text, title: LocalizedStringKey, color: Color,
@@ -157,36 +187,113 @@ struct HomeView: View {
         .buttonStyle(.plain)
         .dynamicTypeSize(...DesignTokens.TypeCap.controls)
     }
+}
 
-    @ViewBuilder
-    private var galaxyHeader: some View {
-        if let g = galaxy {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("星系 \(g.no) / 11")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(DesignTokens.Colors.galaxy(g.no))
-                    Text(loc(g.nameZh)).font(DesignTokens.Typography.title)
-                    Text("\(g.count) 个库 · 光环颜色 = 中国可及性")
-                        .font(.caption)
-                        .foregroundStyle(DesignTokens.Colors.ink3)
-                }
-                Spacer()
-                RingLegend()
-            }
+/// 视图切换：「3D / 列表」带文字的分段胶囊。
+struct ModeToggle: View {
+    @Binding var mode: CosmosMode
+    @Namespace private var ns
+
+    var body: some View {
+        HStack(spacing: 2) {
+            segment(.cosmos3D, icon: "cube.transparent") { Text(verbatim: "3D") }
+            segment(.list, icon: "list.bullet") { Text("列表") }
         }
+        .padding(3)
+        .glassCard(cornerRadius: 20)
+        .dynamicTypeSize(...DesignTokens.TypeCap.controls)
+        .sensoryFeedback(.selection, trigger: mode)
+    }
+
+    private func segment(_ m: CosmosMode, icon: String, @ViewBuilder title: () -> Text) -> some View {
+        let on = mode == m
+        return Button { mode = m } label: {
+            HStack(spacing: 4) {
+                Image(systemName: icon).imageScale(.small)
+                title()
+            }
+            .font(DesignTokens.Typography.buttonSmall)
+            .lineLimit(1)
+            .fixedSize()
+            .foregroundStyle(on ? Color(red: 0.02, green: 0.04, blue: 0.12) : DesignTokens.Colors.ink2)
+            .padding(.horizontal, 10)
+            .frame(height: 30)
+            .background {
+                if on { Capsule().fill(Color.white.opacity(0.92)).matchedGeometryEffect(id: "seg", in: ns) }
+            }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
-struct RingLegend: View {
+/// 图例与关于：光环 / 准入 / 大模型许可的含义、操作说明、语言、目录信息、关于与隐私入口。
+struct LegendSheet: View {
+    var onAbout: () -> Void
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text("中国可及性").font(.caption2.weight(.semibold)).foregroundStyle(DesignTokens.Colors.ink3)
-            ForEach(RingLevel.allCases) { r in RingBadge(ring: r) }
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.section) {
+                    Card {
+                        SectionTitle(title: "光环颜色 = 中国可及性", systemImage: "circle.circle")
+                        FlowLayout(spacing: 10) {
+                            ForEach(RingLevel.allCases) { r in RingBadge(ring: r) }
+                        }
+                    }
+                    Card {
+                        SectionTitle(title: "准入等级", systemImage: "stairs")
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForEach(AccessTier.allCases) { t in TierBadge(tier: t) }
+                        }
+                    }
+                    Card {
+                        SectionTitle(title: "云端大模型", systemImage: "exclamationmark.shield")
+                        FlowLayout(spacing: 8) {
+                            ForEach(UseLevel.allCases) { u in LLMBadge(use: u, showPrefix: false) }
+                        }
+                        Text("仅依据官方条款；不确定时请用本地部署模型")
+                            .font(.caption2).foregroundStyle(DesignTokens.Colors.ink3)
+                    }
+                    Card {
+                        SectionTitle(title: "星图怎么看", systemImage: "sparkles")
+                        legendLine("arrow.triangle.2.circlepath", "拖动旋转 · 双指缩放 · 轻点星球")
+                        legendLine("circle.dashed", "星球越大，数据规模越大")
+                        legendLine("scope", "越靠近星系中心，越容易申请")
+                        legendLine("textformat.size", "默认只显示最重要的几个名称，轻点星球显示名称")
+                    }
+                    Card {
+                        SectionTitle(title: "语言", systemImage: "globe")
+                        LanguagePicker()
+                    }
+                    Card {
+                        SectionTitle(title: "数据", systemImage: "books.vertical")
+                        Text("\(model.catalog.datasets.count) 个医学数据库 · \(model.catalog.galaxies.count) 个星系 · 核验于 \(model.catalog.verifiedAt ?? "—")")
+                            .font(.caption)
+                            .foregroundStyle(DesignTokens.Colors.ink2)
+                        Button(action: onAbout) {
+                            Label("关于与隐私", systemImage: "hand.raised")
+                        }
+                        .actionButton(compact: true)
+                    }
+                }
+                .padding(DesignTokens.Spacing.page)
+                .readableColumn()
+            }
+            .navigationTitle(Text("图例与关于"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } }
+            }
         }
-        .padding(8)
-        .glassCard(cornerRadius: 14)
-        .scaleEffect(0.9, anchor: .topTrailing)
+    }
+
+    private func legendLine(_ icon: String, _ text: LocalizedStringKey) -> some View {
+        Label { Text(text).font(.footnote) } icon: { Image(systemName: icon).foregroundStyle(DesignTokens.Colors.focus) }
+            .foregroundStyle(DesignTokens.Colors.ink2)
     }
 }
 
@@ -197,6 +304,7 @@ struct GalaxySwitcher: View {
     var onSelect: (Int) -> Void
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView(.horizontal, showsIndicators: false) {
             GlassGroup(spacing: 6) {
                 HStack(spacing: 6) {
@@ -215,11 +323,16 @@ struct GalaxySwitcher: View {
                         .accessibilityLabel(Text(loc(g.nameZh)))
                         .accessibilityValue(Text("\(g.count) 个库"))
                         .accessibilityAddTraits(g.no == selected ? .isSelected : [])
+                        .id(g.no)
                     }
                 }
                 .padding(6)
                 .glassCard(cornerRadius: 26)
             }
+        }
+        // 当前星系始终滚到可见处（之前选到 11 时，左侧会被截断成半个圆钮）
+        .onAppear { proxy.scrollTo(selected, anchor: .center) }
+        .onChange(of: selected) { _, no in withAnimation { proxy.scrollTo(no, anchor: .center) } }
         }
         .sensoryFeedback(.selection, trigger: selected)
     }
@@ -232,21 +345,26 @@ struct CuratorCard: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 Image("CuratorCapybara")
                     .resizable().scaledToFit()
-                    .frame(width: 64, height: 64)
+                    .frame(width: 48, height: 48)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("馆长推荐 · 本星系准入最低")
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(DesignTokens.Colors.ink3)
-                    Text(verbatim: dataset.nameEn).font(.headline)
-                    Text(verbatim: dataset.summaryZh ?? dataset.nameZh)
-                        .font(.caption)
-                        .foregroundStyle(DesignTokens.Colors.ink2)
-                        .lineLimit(2)
-                    HStack(spacing: 6) {
+                        .lineLimit(1)
+                    Text(verbatim: dataset.nameEn)
+                        .font(.subheadline.weight(.bold))
+                        .lineLimit(1)
+                    if locale.prefersChinese, let s = dataset.summaryZh {
+                        Text(verbatim: s)
+                            .font(.caption)
+                            .foregroundStyle(DesignTokens.Colors.ink2)
+                            .lineLimit(1)
+                    }
+                    FlowLayout(spacing: 6) {
                         TierBadge(tier: dataset.accessTier)
                         LLMBadge(use: dataset.llmCloudUse)
                         RingBadge(ring: dataset.ring)

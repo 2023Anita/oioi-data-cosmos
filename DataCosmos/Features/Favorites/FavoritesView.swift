@@ -65,6 +65,13 @@ struct AboutView: View {
                         .accessibilityHidden(true)
                     Text("OiOi 数据星图 · Data Cosmos").font(DesignTokens.Typography.title)
                     Card {
+                        SectionTitle(title: "语言", systemImage: "globe")
+                        LanguagePicker()
+                        Text("库的描述与申请步骤目前只有中文原文；界面、星系名、准入等级、可及性与大模型许可等标签已有中英日三语。")
+                            .font(.caption)
+                            .foregroundStyle(DesignTokens.Colors.ink3)
+                    }
+                    Card {
                         SectionTitle(title: "隐私", systemImage: "hand.raised")
                         Text("不需要账号，不收集任何数据，没有分析或追踪。收藏、对比台与指南进度只保存在本机。外部链接由系统浏览器打开。")
                             .font(.callout)

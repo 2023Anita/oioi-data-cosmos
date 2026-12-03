@@ -9,6 +9,7 @@ import SwiftUI
 struct RadarView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.locale) private var locale
     @State private var query = RadarQuery()
     @State private var sweep = false
 
@@ -120,6 +121,32 @@ struct RadarView: View {
         }
     }
 
+    struct RadarLabel { let id: String; let text: String; let center: CGPoint }
+    static let labelMaxWidth: CGFloat = 130
+
+    /// 估算标签尺寸，按匹配顺序贪心放置，重叠或出界的不显示；最多 5 个。
+    static func labelPlacements(_ hits: [RadarHit], center c: CGPoint, radius R: CGFloat, bounds: CGRect,
+                                preferChinese: Bool) -> [RadarLabel] {
+        var placed: [CGRect] = []
+        var out: [RadarLabel] = []
+        for h in hits {
+            guard out.count < 5 else { break }
+            let p = CGPoint(x: c.x + R * CGFloat(h.radius * cos(h.angle)), y: c.y + R * CGFloat(h.radius * sin(h.angle)))
+            let text = h.dataset.shortLabel(preferChinese: preferChinese)
+            let isCJK = text.unicodeScalars.contains { $0.value >= 0x3400 }
+            let w = min(labelMaxWidth, CGFloat(text.count) * (isCJK ? 11.5 : 6.6) + 14)
+            let hgt: CGFloat = 18
+            var rect = CGRect(x: p.x - w / 2, y: p.y - 12 - hgt, width: w, height: hgt)
+            if rect.minY < bounds.minY + 4 { rect.origin.y = p.y + 12 }
+            rect.origin.x = min(max(rect.minX, bounds.minX + 4), bounds.maxX - 4 - w)
+            let padded = rect.insetBy(dx: -3, dy: -2)
+            if placed.contains(where: { $0.intersects(padded) }) { continue }
+            placed.append(padded)
+            out.append(RadarLabel(id: h.dataset.id, text: text, center: CGPoint(x: rect.midX, y: rect.midY)))
+        }
+        return out
+    }
+
     /// 雷达图：同心圆 = 准入 1–5 级（内易外难），扇区 = 11 个星系。
     private func radarPlot(_ hits: [RadarHit]) -> some View {
         GeometryReader { geo in
@@ -152,20 +179,36 @@ struct RadarView: View {
                         }
                         .allowsHitTesting(false)
                 }
-                ForEach(Array(hits.prefix(14))) { h in
+                let dots = Array(hits.prefix(14))
+                let labeled = Self.labelPlacements(dots, center: c, radius: R, bounds: CGRect(origin: .zero, size: geo.size),
+                                                   preferChinese: locale.prefersChinese)
+                ForEach(dots) { h in
                     let p = CGPoint(x: c.x + R * CGFloat(h.radius * cos(h.angle)), y: c.y + R * CGFloat(h.radius * sin(h.angle)))
                     Button { model.open(.dataset(h.dataset.id), in: .radar) } label: {
-                        VStack(spacing: 2) {
-                            Circle()
-                                .fill(DesignTokens.Colors.galaxy(h.dataset.galaxyNo))
-                                .frame(width: 10, height: 10)
-                                .overlay(Circle().stroke(DesignTokens.Colors.ring(h.dataset.ring), lineWidth: 1.5).padding(-3))
-                            Text(verbatim: h.dataset.nameEn).font(.system(size: 9, weight: .semibold)).lineLimit(1).fixedSize()
-                        }
+                        Circle()
+                            .fill(DesignTokens.Colors.galaxy(h.dataset.galaxyNo))
+                            .frame(width: 12, height: 12)
+                            .overlay(Circle().stroke(DesignTokens.Colors.ring(h.dataset.ring), lineWidth: 1.5).padding(-3))
+                            .frame(width: 30, height: 30)
+                            .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
                     .position(p)
                     .accessibilityLabel(Text(verbatim: h.dataset.nameEn))
+                }
+                // 名称只给最匹配、且互不重叠的前几个（≥11pt，半透明底）
+                ForEach(labeled, id: \.id) { l in
+                    Text(verbatim: l.text)
+                        .font(.caption2.weight(.semibold))
+                        .lineLimit(1)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(.black.opacity(0.55), in: Capsule())
+                        .frame(maxWidth: Self.labelMaxWidth)
+                        .position(l.center)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                        .dynamicTypeSize(...DesignTokens.TypeCap.controls)
                 }
             }
         }

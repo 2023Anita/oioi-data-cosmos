@@ -93,7 +93,7 @@ enum DesignTokens {
         static let spring = Animation.spring(response: 0.45, dampingFraction: 0.82)
         static let flyDuration: Double = 1.1
         /// 星系自转一周（秒）
-        static let galaxySpinPeriod: Double = 240
+        static let galaxySpinPeriod: Double = 90
     }
 }
 

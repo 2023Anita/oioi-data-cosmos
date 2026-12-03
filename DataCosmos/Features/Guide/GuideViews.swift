@@ -75,6 +75,7 @@ struct GuideDetailView: View {
             }
             .dynamicTypeSize(...DesignTokens.TypeCap.controls)
             headerBody(plan: plan, done: done)
+            OriginalChineseNote()
         }
         .padding(.top, embedded ? 8 : 4)
     }

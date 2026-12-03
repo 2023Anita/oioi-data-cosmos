@@ -11,6 +11,7 @@ struct DatasetDetailView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.horizontalSizeClass) private var hSize
 
     private var tint: Color { DesignTokens.Colors.galaxy(dataset.galaxyNo) }
     private var galaxyName: String { model.catalog.galaxies.first { $0.no == dataset.galaxyNo }?.nameZh ?? dataset.galaxyName }
@@ -53,11 +54,12 @@ struct DatasetDetailView: View {
         .safeAreaInset(edge: .bottom) { bottomBar }
     }
 
-    // MARK: - 布局辅助：宽屏并排、窄屏 / 大字号上下排
+    // MARK: - 布局辅助：iPad 并排、iPhone / 大字号上下排
 
     @ViewBuilder
     private func pair<A: View, B: View>(@ViewBuilder first a: () -> A, @ViewBuilder second b: () -> B) -> some View {
-        if typeSize.isAccessibilitySize {
+        // iPhone（紧凑宽度）上下排：并排时每列只有约 165pt，中文长段落会被挤成细长条
+        if typeSize.isAccessibilitySize || hSize != .regular {
             VStack(spacing: DesignTokens.Spacing.section) { a(); b() }
         } else {
             HStack(alignment: .top, spacing: 10) { a(); b() }
@@ -94,7 +96,8 @@ struct DatasetDetailView: View {
             if let s = dataset.summaryZh {
                 Text(verbatim: s).font(DesignTokens.Typography.reading).lineSpacing(2).foregroundStyle(DesignTokens.Colors.ink2)
             }
-            HStack(spacing: 6) {
+            OriginalChineseNote()
+            FlowLayout(spacing: 6) {
                 TierBadge(tier: dataset.accessTier)
                 LLMBadge(use: dataset.llmCloudUse)
                 RingBadge(ring: dataset.ring)
@@ -413,15 +416,21 @@ struct FlowChips: View {
     }
 }
 
-/// 自动换行布局。
+/// 自动换行布局。子视图按理想宽度排，超过一行宽度的子视图收窄到整行宽（不会溢出、不会被裁成“…”）。
 struct FlowLayout: Layout {
     var spacing: CGFloat = 6
+
+    private func size(of v: LayoutSubview, maxW: CGFloat) -> CGSize {
+        let ideal = v.sizeThatFits(.unspecified)
+        guard ideal.width > maxW, maxW.isFinite else { return ideal }
+        return v.sizeThatFits(ProposedViewSize(width: maxW, height: nil))
+    }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let maxW = proposal.width ?? .infinity
         var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0, widest: CGFloat = 0
         for v in subviews {
-            let s = v.sizeThatFits(.unspecified)
+            let s = size(of: v, maxW: maxW)
             if x > 0 && x + s.width > maxW { y += rowH + spacing; x = 0; rowH = 0 }
             x += s.width + spacing
             rowH = max(rowH, s.height)
@@ -433,7 +442,7 @@ struct FlowLayout: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var x = bounds.minX, y = bounds.minY, rowH: CGFloat = 0
         for v in subviews {
-            let s = v.sizeThatFits(.unspecified)
+            let s = size(of: v, maxW: bounds.width)
             if x > bounds.minX && x + s.width > bounds.maxX { y += rowH + spacing; x = bounds.minX; rowH = 0 }
             v.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(s))
             x += s.width + spacing

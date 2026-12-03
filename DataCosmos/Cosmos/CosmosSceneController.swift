@@ -2,8 +2,9 @@
 // Copyright (c) 2026 Lixin Yin. Code: MIT License. Artwork: all rights reserved.
 //
 // SceneKit 渲染层：把 CosmosLayout 的布局变成 3D 旋臂星系。
-// 说明：SceneKit 自 iOS 26 起软弃用（继续可用、仅维护）。v1 选它是因为 iOS 18 上点精灵星云、命中测试、
-// 相机飞入与 120Hz 控制都成熟；布局/数据与渲染解耦，后续可只替换本文件 + CosmosView 迁到 RealityKit。
+// b7：自建轨道相机（单指拖动旋转、双指缩放、点击选中飞近），星系持续缓慢自转（减少动态效果时不转），
+// 星球名称不再画进 3D 场景，改由 CosmosHostView 在屏幕空间叠加 UILabel 并做碰撞检测。
+// 说明：SceneKit 自 iOS 26 起软弃用（继续可用、仅维护）；布局/数据与渲染解耦，后续可迁 RealityKit。
 
 import SceneKit
 import UIKit
@@ -12,44 +13,73 @@ import UIKit
 final class CosmosSceneController: NSObject {
     let scene = SCNScene()
     let cameraNode = SCNNode()
+    /// 轨道相机：rig（焦点位置）→ yaw（绕 Y）→ pitch（绕 X）→ camera（沿 +Z 后退 distance）
+    private let rig = SCNNode()
+    private let yawNode = SCNNode()
+    private let pitchNode = SCNNode()
     private let galaxyRoot = SCNNode()
-    private var planetNodes: [String: SCNNode] = [:]
+
+    private(set) var planetNodes: [String: SCNNode] = [:]
+    private(set) var specs: [String: PlanetSpec] = [:]
     private(set) var galaxyNo: Int = 0
     private(set) var datasetIDs: [String] = []
-    private var isFlying = false
+    private(set) var selectedID: String?
+    private var haloNode: SCNNode?
 
-    var onSelect: ((String) -> Void)?
+    /// 布局最外缘（世界单位），用于让整个星系正好放进视口
+    private(set) var galaxyExtent: Float = 8
+    private(set) var yaw: Float = 0
+    private(set) var pitch: Float = CosmosSceneController.homePitch
+    private(set) var distance: Float = 14
+    /// 用户是否手动缩放过（缩放过就不再随视口自动适配距离）
+    private var userZoomed = false
 
-    static let homeCameraPosition = SCNVector3(0, 6.2, 10.5)
+    var reduceMotion = false
+    var isInteracting = false
+    private var lastInteraction: CFTimeInterval = 0
+
+    /// 选中变化（nil = 取消选中）
+    var onSelectionChange: ((String?) -> Void)?
+
+    static let homePitch: Float = 0.92          // 约 53°，偏俯视：星球不前后叠压
+    static let minPitch: Float = 0.18
+    static let maxPitch: Float = 1.45
+    static let fieldOfView: CGFloat = 60        // 水平视角
+    static let focusDistance: Float = 3.4
 
     override init() {
         super.init()
         let camera = SCNCamera()
-        camera.fieldOfView = 52
+        camera.projectionDirection = .horizontal
+        camera.fieldOfView = Self.fieldOfView
         camera.zNear = 0.05
-        camera.zFar = 200
+        camera.zFar = 300
         camera.wantsHDR = true
-        camera.bloomIntensity = 1.1
-        camera.bloomThreshold = 0.55
-        camera.bloomBlurRadius = 10
+        camera.bloomIntensity = 0.9
+        camera.bloomThreshold = 0.6
+        camera.bloomBlurRadius = 8
         camera.wantsExposureAdaptation = false
         cameraNode.camera = camera
         cameraNode.name = "camera"
-        resetCamera(animated: false)
-        scene.rootNode.addChildNode(cameraNode)
+
+        scene.rootNode.addChildNode(rig)
+        rig.addChildNode(yawNode)
+        yawNode.addChildNode(pitchNode)
+        pitchNode.addChildNode(cameraNode)
         scene.rootNode.addChildNode(galaxyRoot)
+        applyOrbit()
 
         let ambient = SCNNode()
         ambient.light = SCNLight()
         ambient.light?.type = .ambient
-        ambient.light?.intensity = 350
+        ambient.light?.intensity = 420
         scene.rootNode.addChildNode(ambient)
 
         let key = SCNNode()
         key.light = SCNLight()
         key.light?.type = .omni
         key.light?.intensity = 900
-        key.position = SCNVector3(0, 1.2, 0) // 星系核心发光
+        key.position = SCNVector3(0, 1.4, 0) // 星系核心发光
         scene.rootNode.addChildNode(key)
     }
 
@@ -62,31 +92,174 @@ final class CosmosSceneController: NSObject {
         galaxyRoot.removeAllActions()
         galaxyRoot.eulerAngles = SCNVector3Zero
         planetNodes.removeAll()
+        specs.removeAll()
+        selectedID = nil
+        haloNode = nil
 
         let tint = Palette.galaxy(galaxyNo).uiColor
         scene.background.contents = Self.backgroundImage(tint: tint)
+
+        let layout = CosmosLayout.planets(for: datasets, galaxyNo: galaxyNo)
+        var extent: Float = 6
+        for spec in layout {
+            let x = spec.position.x, z = spec.position.z
+            extent = max(extent, (x * x + z * z).squareRoot() + spec.radius)
+        }
+        galaxyExtent = extent
 
         galaxyRoot.addChildNode(starCloud(galaxyNo: galaxyNo, tint: tint))
         galaxyRoot.addChildNode(core(tint: tint))
 
         let byID = Dictionary(datasets.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        for spec in CosmosLayout.planets(for: datasets, galaxyNo: galaxyNo) {
-            guard let d = byID[spec.id] else { continue }
-            let node = planetNode(spec: spec, dataset: d, tint: tint)
+        for spec in layout {
+            guard byID[spec.id] != nil else { continue }
+            let node = planetNode(spec: spec, tint: tint)
             galaxyRoot.addChildNode(node)
             planetNodes[spec.id] = node
+            specs[spec.id] = spec
         }
-        startSpin()
+        resetCamera(animated: false)
     }
 
-    func startSpin() {
-        guard galaxyRoot.action(forKey: "spin") == nil else { return }
-        let spin = SCNAction.repeatForever(.rotateBy(x: 0, y: CGFloat.pi * 2, z: 0,
-                                                     duration: DesignTokens.Motion.galaxySpinPeriod))
-        galaxyRoot.runAction(spin, forKey: "spin")
+    // MARK: - 相机
+
+    /// 让整个星系水平方向放进视口的距离（水平视角 60°）。
+    var homeDistance: Float {
+        let halfFov = Float(Self.fieldOfView / 2) * .pi / 180
+        // 竖屏较高的视口（iPad 竖放）也按宽度适配即可；留 8% 边距
+        return galaxyExtent * 1.08 / tan(halfFov)
     }
 
-    func stopSpin() { galaxyRoot.removeAction(forKey: "spin") }
+    var minDistance: Float { 1.6 }
+    var maxDistance: Float { homeDistance * 1.7 }
+
+    func setViewAspect(_ aspect: Float) {
+        if !userZoomed && selectedID == nil {
+            distance = homeDistance
+            applyOrbit()
+        }
+    }
+
+    private func applyOrbit() {
+        yawNode.eulerAngles = SCNVector3(0, yaw, 0)
+        pitchNode.eulerAngles = SCNVector3(-pitch, 0, 0)
+        cameraNode.position = SCNVector3(0, 0, distance)
+    }
+
+    func orbit(dx: CGFloat, dy: CGFloat) {
+        markInteraction()
+        yaw -= Float(dx) * 0.0065
+        pitch = min(Self.maxPitch, max(Self.minPitch, pitch + Float(dy) * 0.0045))
+        applyOrbit()
+    }
+
+    func zoom(to d: Float) {
+        markInteraction()
+        userZoomed = true
+        distance = min(maxDistance, max(minDistance, d))
+        applyOrbit()
+    }
+
+    func markInteraction() { lastInteraction = CACurrentMediaTime() }
+
+    func resetCamera(animated: Bool = true) {
+        userZoomed = false
+        SCNTransaction.begin()
+        SCNTransaction.animationDuration = (animated && !reduceMotion) ? 0.8 : (animated ? 0.2 : 0)
+        SCNTransaction.animationTimingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        rig.position = SCNVector3Zero
+        yaw = 0
+        pitch = Self.homePitch
+        distance = homeDistance
+        applyOrbit()
+        for node in planetNodes.values { node.opacity = 1 }
+        SCNTransaction.commit()
+    }
+
+    // MARK: - 每帧（由 CosmosHostView 的 CADisplayLink 驱动）
+
+    func step(dt: CFTimeInterval) {
+        guard !reduceMotion, selectedID == nil, !isInteracting,
+              CACurrentMediaTime() - lastInteraction > 2.5 else { return }
+        let speed = Float(2 * Double.pi / DesignTokens.Motion.galaxySpinPeriod)
+        galaxyRoot.eulerAngles.y += speed * Float(min(dt, 0.1))
+    }
+
+    /// 星球当前世界坐标（考虑自转动画）
+    func worldPosition(of id: String) -> SCNVector3? { planetNodes[id]?.presentation.worldPosition }
+
+    var cameraWorldPosition: SCNVector3 { cameraNode.presentation.worldPosition }
+
+    // MARK: - 选中
+
+    func select(_ id: String) {
+        guard let target = planetNodes[id] else { return }
+        markInteraction()
+        let changed = selectedID != id
+        selectedID = id
+        haloNode?.removeFromParentNode()
+        haloNode = makeHalo(for: id)
+        if let haloNode { target.addChildNode(haloNode) }
+
+        SCNTransaction.begin()
+        SCNTransaction.animationDuration = reduceMotion ? 0.2 : DesignTokens.Motion.flyDuration
+        SCNTransaction.animationTimingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        rig.position = target.presentation.worldPosition
+        distance = Self.focusDistance + Float(specs[id]?.radius ?? 0.3) * 2
+        pitch = min(max(pitch, 0.6), 1.1)
+        applyOrbit()
+        for (pid, node) in planetNodes { node.opacity = pid == id ? 1 : 0.32 }
+        SCNTransaction.commit()
+        if changed { onSelectionChange?(id) }
+    }
+
+    func deselect(notify: Bool = true) {
+        guard selectedID != nil else { return }
+        selectedID = nil
+        haloNode?.removeFromParentNode()
+        haloNode = nil
+        resetCamera(animated: true)
+        markInteraction()
+        if notify { onSelectionChange?(nil) }
+    }
+
+    func planetID(at point: CGPoint, in view: SCNView) -> String? {
+        let hits = view.hitTest(point, options: [.searchMode: SCNHitTestSearchMode.all.rawValue,
+                                                  .ignoreHiddenNodes: true])
+        for h in hits {
+            var n: SCNNode? = h.node
+            while let cur = n {
+                if let name = cur.name, name.hasPrefix("planet:") { return String(name.dropFirst(7)) }
+                n = cur.parent
+            }
+        }
+        return nil
+    }
+
+    // MARK: - 节点
+
+    private func makeHalo(for id: String) -> SCNNode? {
+        guard let spec = specs[id] else { return nil }
+        let r = CGFloat(spec.radius)
+        let holder = SCNNode()
+        holder.constraints = [SCNBillboardConstraint()]
+        let torus = SCNTorus(ringRadius: r * 1.55, pipeRadius: 0.018)
+        let m = SCNMaterial()
+        m.lightingModel = .constant
+        m.diffuse.contents = UIColor.white
+        m.emission.contents = UIColor.white
+        m.emission.intensity = 1.4
+        torus.materials = [m]
+        let t = SCNNode(geometry: torus)
+        t.eulerAngles.x = .pi / 2
+        holder.addChildNode(t)
+        if !reduceMotion {
+            let pulse = SCNAction.sequence([.scale(to: 1.15, duration: 0.7), .scale(to: 1.0, duration: 0.7)])
+            pulse.timingMode = .easeInEaseOut
+            t.runAction(.repeatForever(pulse))
+        }
+        return holder
+    }
 
     private func starCloud(galaxyNo: Int, tint: UIColor) -> SCNNode {
         let stars = CosmosLayout.stars(galaxyNo: galaxyNo)
@@ -97,7 +270,7 @@ final class CosmosSceneController: NSObject {
         vertices.reserveCapacity(stars.count)
         colors.reserveCapacity(stars.count * 4)
         for s in stars {
-            vertices.append(SCNVector3(s.position.x, s.position.y, s.position.z))
+            vertices.append(SCNVector3(s.position.x * 1.15, s.position.y, s.position.z * 1.15))
             let mix = s.tint
             colors += [Float(1 - mix + mix * Float(tr)) * s.brightness,
                        Float(1 - mix + mix * Float(tg)) * s.brightness,
@@ -112,7 +285,7 @@ final class CosmosSceneController: NSObject {
         let element = SCNGeometryElement(indices: (0..<Int32(stars.count)).map { $0 }, primitiveType: .point)
         element.pointSize = 3
         element.minimumPointScreenSpaceRadius = 0.6
-        element.maximumPointScreenSpaceRadius = 2.6
+        element.maximumPointScreenSpaceRadius = 2.2
         let geo = SCNGeometry(sources: [vSource, cSource], elements: [element])
         let m = SCNMaterial()
         m.lightingModel = .constant
@@ -122,23 +295,24 @@ final class CosmosSceneController: NSObject {
         geo.materials = [m]
         let node = SCNNode(geometry: geo)
         node.name = "stars"
+        node.opacity = 0.75   // 背景星点稍暗，让星球更突出
         return node
     }
 
     private func core(tint: UIColor) -> SCNNode {
-        let sphere = SCNSphere(radius: 0.55)
+        let sphere = SCNSphere(radius: 0.5)
         let m = SCNMaterial()
         m.lightingModel = .constant
         m.diffuse.contents = UIColor.white
         m.emission.contents = tint.withAlphaComponent(1)
-        m.emission.intensity = 1.6
+        m.emission.intensity = 1.3
         sphere.materials = [m]
         let n = SCNNode(geometry: sphere)
         n.name = "core"
         return n
     }
 
-    private func planetNode(spec: PlanetSpec, dataset d: Dataset, tint: UIColor) -> SCNNode {
+    private func planetNode(spec: PlanetSpec, tint: UIColor) -> SCNNode {
         let container = SCNNode()
         container.name = "planet:\(spec.id)"
         container.position = SCNVector3(spec.position.x, spec.position.y, spec.position.z)
@@ -149,7 +323,7 @@ final class CosmosSceneController: NSObject {
             sphere.isGeodesic = true
             sphere.segmentCount = 2
         } else {
-            sphere.segmentCount = 48
+            sphere.segmentCount = 40
         }
         let m = SCNMaterial()
         m.lightingModel = .lambert
@@ -163,7 +337,9 @@ final class CosmosSceneController: NSObject {
         sphere.materials = [m]
         let body = SCNNode(geometry: sphere)
         body.name = "body"
-        body.runAction(.repeatForever(.rotateBy(x: 0, y: .pi * 2, z: 0, duration: 18 + Double(spec.phase) * 10)))
+        if !reduceMotion {
+            body.runAction(.repeatForever(.rotateBy(x: 0, y: .pi * 2, z: 0, duration: 18 + Double(spec.phase) * 10)))
+        }
         container.addChildNode(body)
 
         if spec.material == .benchmark { // 晶体棱线
@@ -180,8 +356,8 @@ final class CosmosSceneController: NSObject {
         }
 
         if spec.material == .waveform { // 脉动双光环
-            for (i, k) in [1.35, 1.6].enumerated() {
-                let torus = SCNTorus(ringRadius: r * CGFloat(k), pipeRadius: 0.008)
+            for (i, k) in [1.3, 1.5].enumerated() {
+                let torus = SCNTorus(ringRadius: r * CGFloat(k), pipeRadius: 0.01)
                 let tm = SCNMaterial()
                 tm.lightingModel = .constant
                 tm.diffuse.contents = tint
@@ -189,99 +365,36 @@ final class CosmosSceneController: NSObject {
                 torus.materials = [tm]
                 let tn = SCNNode(geometry: torus)
                 tn.eulerAngles.x = .pi / 2
-                let pulse = SCNAction.sequence([.scale(to: 1.12, duration: 0.6 + 0.2 * Double(i)),
-                                                .scale(to: 1.0, duration: 0.6 + 0.2 * Double(i))])
-                tn.runAction(.repeatForever(pulse))
+                if !reduceMotion {
+                    let pulse = SCNAction.sequence([.scale(to: 1.1, duration: 0.6 + 0.2 * Double(i)),
+                                                    .scale(to: 1.0, duration: 0.6 + 0.2 * Double(i))])
+                    tn.runAction(.repeatForever(pulse))
+                }
                 container.addChildNode(tn)
             }
         }
 
         // 中国可及性光环（倾斜）
         let ringColor = Palette.ring(spec.ring).uiColor
-        let ring = SCNTorus(ringRadius: r * 1.85, pipeRadius: spec.ring == .unknown ? 0.006 : 0.011)
+        let ring = SCNTorus(ringRadius: r * 1.75, pipeRadius: spec.ring == .unknown ? 0.012 : 0.022)
         let rm = SCNMaterial()
         rm.lightingModel = .constant
         rm.diffuse.contents = ringColor
         rm.emission.contents = ringColor
-        rm.emission.intensity = spec.ring == .unknown ? 0.4 : 1.3
+        rm.emission.intensity = spec.ring == .unknown ? 0.5 : 1.3
         ring.materials = [rm]
         let ringNode = SCNNode(geometry: ring)
         ringNode.name = "ring"
-        ringNode.eulerAngles = SCNVector3(1.15, 0, 0.35)
+        ringNode.eulerAngles = SCNVector3(0.35, 0, 0.3)
         container.addChildNode(ringNode)
 
-        // 名称标签（广告牌）
-        if let label = Self.labelImage(d.nameEn) {
-            let h: CGFloat = 0.26
-            let plane = SCNPlane(width: h * label.size.width / label.size.height, height: h)
-            let lm = SCNMaterial()
-            lm.lightingModel = .constant
-            lm.diffuse.contents = label
-            lm.isDoubleSided = true
-            lm.writesToDepthBuffer = false
-            plane.materials = [lm]
-            let ln = SCNNode(geometry: plane)
-            ln.name = "label"
-            ln.position = SCNVector3(0, Float(r) + 0.28, 0)
-            ln.constraints = [SCNBillboardConstraint()]
-            ln.renderingOrder = 10
-            container.addChildNode(ln)
-        }
-
-        // 命中区域放大一点，小星球也好点
-        let hit = SCNNode(geometry: SCNSphere(radius: max(r * 1.8, 0.4)))
+        // 命中区域放大，小星球也好点
+        let hit = SCNNode(geometry: SCNSphere(radius: max(r * 2.0, 0.55)))
         hit.geometry?.firstMaterial?.colorBufferWriteMask = []
         hit.geometry?.firstMaterial?.writesToDepthBuffer = false
         hit.name = "hit"
         container.addChildNode(hit)
         return container
-    }
-
-    // MARK: - 交互
-
-    func planetID(at point: CGPoint, in view: SCNView) -> String? {
-        let hits = view.hitTest(point, options: [.searchMode: SCNHitTestSearchMode.all.rawValue,
-                                                  .ignoreHiddenNodes: true])
-        for h in hits {
-            var n: SCNNode? = h.node
-            while let cur = n {
-                if let name = cur.name, name.hasPrefix("planet:") { return String(name.dropFirst(7)) }
-                n = cur.parent
-            }
-        }
-        return nil
-    }
-
-    /// 镜头飞向星球；完成后回调。其余星球淡出（聚焦）。
-    func fly(to id: String, completion: @escaping () -> Void) {
-        guard let target = planetNodes[id], !isFlying else { completion(); return }
-        isFlying = true
-        stopSpin()
-        let p = target.worldPosition
-        let dir = SCNVector3(p.x * 0.18, 0.55, 1.4)
-        SCNTransaction.begin()
-        SCNTransaction.animationDuration = DesignTokens.Motion.flyDuration
-        SCNTransaction.animationTimingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-        SCNTransaction.completionBlock = { [weak self] in
-            Task { @MainActor in
-                self?.isFlying = false
-                completion()
-            }
-        }
-        cameraNode.position = SCNVector3(p.x + dir.x, p.y + dir.y, p.z + dir.z)
-        cameraNode.look(at: p)
-        for (pid, node) in planetNodes where pid != id { node.opacity = 0.18 }
-        SCNTransaction.commit()
-    }
-
-    func resetCamera(animated: Bool = true) {
-        SCNTransaction.begin()
-        SCNTransaction.animationDuration = animated ? 0.8 : 0
-        cameraNode.position = Self.homeCameraPosition
-        cameraNode.look(at: SCNVector3(0, 0, 0))
-        for node in planetNodes.values { node.opacity = 1 }
-        SCNTransaction.commit()
-        if galaxyNo != 0 { startSpin() }
     }
 
     // MARK: - 贴图
@@ -303,26 +416,12 @@ final class CosmosSceneController: NSObject {
                 cg.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
             }
             if let neb = CGGradient(colorsSpace: space,
-                                    colors: [tint.withAlphaComponent(0.30).cgColor, UIColor.clear.cgColor] as CFArray,
+                                    colors: [tint.withAlphaComponent(0.26).cgColor, UIColor.clear.cgColor] as CFArray,
                                     locations: [0, 1]) {
-                cg.drawRadialGradient(neb, startCenter: CGPoint(x: size.width * 0.3, y: size.height * 0.35), startRadius: 0,
-                                      endCenter: CGPoint(x: size.width * 0.3, y: size.height * 0.35), endRadius: size.width * 0.9,
+                cg.drawRadialGradient(neb, startCenter: CGPoint(x: size.width * 0.5, y: size.height * 0.45), startRadius: 0,
+                                      endCenter: CGPoint(x: size.width * 0.5, y: size.height * 0.45), endRadius: size.width * 0.9,
                                       options: [])
             }
-        }
-    }
-
-    private static func labelImage(_ text: String) -> UIImage? {
-        let font = UIFont.systemFont(ofSize: 28, weight: .semibold)
-        let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: UIColor.white]
-        let str = text as NSString
-        let s = str.size(withAttributes: attrs)
-        let size = CGSize(width: ceil(s.width) + 24, height: ceil(s.height) + 12)
-        return UIGraphicsImageRenderer(size: size).image { _ in
-            let rect = CGRect(origin: .zero, size: size)
-            UIColor(white: 0, alpha: 0.35).setFill()
-            UIBezierPath(roundedRect: rect, cornerRadius: size.height / 2).fill()
-            str.draw(at: CGPoint(x: 12, y: 6), withAttributes: attrs)
         }
     }
 }

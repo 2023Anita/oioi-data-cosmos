@@ -9,7 +9,7 @@ import SwiftUI
 func loc(_ key: String) -> LocalizedStringKey { LocalizedStringKey(key) }
 
 /// 运行时键 → 本地化 String（用于无障碍朗读、分享文本等）。
-func locString(_ key: String) -> String { NSLocalizedString(key, comment: "") }
+func locString(_ key: String) -> String { NSLocalizedString(key, bundle: L10n.bundle, comment: "") }
 
 struct TierBadge: View {
     let tier: AccessTier?

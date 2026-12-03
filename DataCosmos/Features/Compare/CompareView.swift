@@ -32,6 +32,7 @@ struct CompareView: View {
                             .padding(.top, 40)
                     } else {
                         headerColumns(ds)
+                        OriginalChineseNote()
                         Toggle(isOn: $onlyDiff) { Text("只看差异") }
                             .toggleStyle(.switch)
                             .font(.footnote)

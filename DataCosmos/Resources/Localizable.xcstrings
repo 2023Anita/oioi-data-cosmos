@@ -70,29 +70,6 @@
         }
       }
     },
-    "%lld 个库 · 光环颜色 = 中国可及性": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld databases · ring color = access from China"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 件 · リングの色 = 中国からのアクセス"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 个库 · 光环颜色 = 中国可及性"
-          }
-        }
-      }
-    },
     "%lld 个数据库并排 · 最多 3 个": {
       "extractionState": "manual",
       "localizations": {
@@ -1082,6 +1059,29 @@
         }
       }
     },
+    "光环颜色 = 中国可及性": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring color = access from China"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リングの色 = 中国からのアクセス"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "光环颜色 = 中国可及性"
+          }
+        }
+      }
+    },
     "光环颜色与含金量宝石为规则估算；准入、费用、许可等以各库官方页面为准。": {
       "extractionState": "manual",
       "localizations": {
@@ -1216,6 +1216,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "关于与隐私"
+          }
+        }
+      }
+    },
+    "关闭": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じる"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
           }
         }
       }
@@ -1404,48 +1427,48 @@
         }
       }
     },
-    "切换到 2D 星图": {
+    "切换到“列表”可逐个浏览本星系全部数据库": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Switch to 2D map"
+            "value": "Switch to List to browse every database in this galaxy one by one"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "2D 星図に切り替え"
+            "value": "「リスト」に切り替えると、この銀河のすべてのデータベースを順に閲覧できます"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "切换到 2D 星图"
+            "value": "切换到“列表”可逐个浏览本星系全部数据库"
           }
         }
       }
     },
-    "切换到 3D 星图": {
+    "列表": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Switch to 3D map"
+            "value": "List"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "3D 星図に切り替え"
+            "value": "リスト"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "切换到 3D 星图"
+            "value": "列表"
           }
         }
       }
@@ -1676,6 +1699,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "医学文本与多模态语料"
+          }
+        }
+      }
+    },
+    "原文为中文": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original text in Chinese"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原文は中国語"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原文为中文"
           }
         }
       }
@@ -2071,6 +2117,52 @@
         }
       }
     },
+    "图例": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legend"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "凡例"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图例"
+          }
+        }
+      }
+    },
+    "图例与关于": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legend & About"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "凡例とこのアプリ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图例与关于"
+          }
+        }
+      }
+    },
     "在数据库档案页点“加入对比”，或点右上角添加。": {
       "extractionState": "manual",
       "localizations": {
@@ -2159,6 +2251,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "培训认证"
+          }
+        }
+      }
+    },
+    "复位视角": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset view"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視点をリセット"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复位视角"
           }
         }
       }
@@ -2439,6 +2554,29 @@
         }
       }
     },
+    "完成": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
     "官方主页": {
       "extractionState": "manual",
       "localizations": {
@@ -2665,6 +2803,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "已在对比台"
+          }
+        }
+      }
+    },
+    "库的描述与申请步骤目前只有中文原文；界面、星系名、准入等级、可及性与大模型许可等标签已有中英日三语。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Database descriptions and access steps are currently available in the original Chinese only; the interface and labels such as galaxy names, access tiers, access from China and LLM permissions are in Chinese, English and Japanese."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データベースの説明と申請手順は現在、中国語の原文のみです。画面と、銀河名・アクセス区分・中国からのアクセス・LLM 利用可否などのラベルは中国語・英語・日本語に対応しています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "库的描述与申请步骤目前只有中文原文；界面、星系名、准入等级、可及性与大模型许可等标签已有中英日三语。"
           }
         }
       }
@@ -2941,6 +3102,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开官网 · 第 %lld 步"
+          }
+        }
+      }
+    },
+    "拖动旋转 · 双指缩放 · 轻点星球": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to rotate · pinch to zoom · tap a planet"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドラッグで回転 · ピンチで拡大 · 惑星をタップ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动旋转 · 双指缩放 · 轻点星球"
           }
         }
       }
@@ -3313,6 +3497,52 @@
         }
       }
     },
+    "星图怎么看": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the map"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星図の見方"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星图怎么看"
+          }
+        }
+      }
+    },
+    "星球越大，数据规模越大": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bigger planet = larger dataset"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "惑星が大きいほどデータ規模が大きい"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星球越大，数据规模越大"
+          }
+        }
+      }
+    },
     "星系": {
       "extractionState": "manual",
       "localizations": {
@@ -3355,29 +3585,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "星系 %lld"
-          }
-        }
-      }
-    },
-    "星系 %lld / 11": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Galaxy %lld / 11"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "銀河 %lld / 11"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "星系 %lld / 11"
           }
         }
       }
@@ -3589,29 +3796,6 @@
         }
       }
     },
-    "本星系列表": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "List this galaxy"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この銀河の一覧"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本星系列表"
-          }
-        }
-      }
-    },
     "术语、本体与数据标准": {
       "extractionState": "manual",
       "localizations": {
@@ -3792,6 +3976,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "查看档案"
+          }
+        }
+      }
+    },
+    "查看详情": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View details"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細を見る"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看详情"
           }
         }
       }
@@ -4229,29 +4436,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "珍珠银"
-          }
-        }
-      }
-    },
-    "用下方“列表”按钮浏览本星系全部数据库": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use the list button below to browse every database in this galaxy"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "下の「リスト」ボタンでこの銀河のすべてのデータベースを閲覧できます"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用下方“列表”按钮浏览本星系全部数据库"
           }
         }
       }
@@ -4992,6 +5176,29 @@
         }
       }
     },
+    "语言": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "言語"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语言"
+          }
+        }
+      }
+    },
     "调查": {
       "extractionState": "manual",
       "localizations": {
@@ -5034,6 +5241,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "费用"
+          }
+        }
+      }
+    },
+    "越靠近星系中心，越容易申请": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closer to the galaxy core = easier to access"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "銀河の中心に近いほど申請しやすい"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "越靠近星系中心，越容易申请"
+          }
+        }
+      }
+    },
+    "跟随系统": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システム"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随系统"
           }
         }
       }
@@ -5402,6 +5655,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "麻醉"
+          }
+        }
+      }
+    },
+    "默认只显示最重要的几个名称，轻点星球显示名称": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the most important names are shown; tap a planet to see its name"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重要な名前だけを表示します。惑星をタップすると名前が出ます"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认只显示最重要的几个名称，轻点星球显示名称"
           }
         }
       }

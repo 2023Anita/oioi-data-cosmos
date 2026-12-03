@@ -43,9 +43,10 @@ public struct SeededRandom: RandomNumberGenerator, Sendable {
 }
 
 public enum CosmosLayout {
-    public static let innerRadius: Float = 1.3
-    public static let outerRadius: Float = 6.4
-    public static let minSeparation: Float = 0.62
+    public static let innerRadius: Float = 1.7
+    public static let outerRadius: Float = 7.4
+    /// 星球最小间距（b7 放大：星球更大、更疏，减少拥挤）
+    public static let minSeparation: Float = 1.05
     public static let armCount = 2
     /// 对数螺旋 r = a·e^(bθ) 的 b；越小旋臂越紧
     public static let pitch: Float = 0.32
@@ -57,6 +58,8 @@ public enum CosmosLayout {
 
     /// 星球排序：准入越容易越靠近核心（视觉上“先看到最好拿的库”）。
     public static func planets(for datasets: [Dataset], galaxyNo: Int) -> [PlanetSpec] {
+        // 布局半径按库数自适应：库多的星系（如 43 个）旋臂更长，避免挤成一团
+        let spread = max(1, min(1.35, (Float(datasets.count) / 30).squareRoot()))
         let sorted = datasets.sorted {
             let ta = $0.accessTier?.rawValue ?? 6, tb = $1.accessTier?.rawValue ?? 6
             return ta != tb ? ta < tb : $0.id < $1.id
@@ -67,13 +70,13 @@ public enum CosmosLayout {
             var rng = SeededRandom(seed: StableHash.fnv1a(d.id) ^ UInt64(galaxyNo))
             let arm = i % armCount
             let t = (Float(i) + 0.5) / Float(n)
-            let r = innerRadius + (outerRadius - innerRadius) * t
+            let r = innerRadius + (outerRadius * spread - innerRadius) * t
             let theta = armAngle(radius: r, arm: arm) + (rng.unit() - 0.5) * 0.35
-            let y = (rng.unit() - 0.5) * 0.5
+            let y = (rng.unit() - 0.5) * 0.6
             let scale = Float(d.gem.scale ?? 2)
             specs.append(PlanetSpec(id: d.id,
                                     position: SIMD3(r * cos(theta), y, r * sin(theta)),
-                                    radius: 0.16 + 0.05 * scale,
+                                    radius: 0.24 + 0.06 * min(max(scale, 0), 5),
                                     material: d.material,
                                     ring: d.ring,
                                     tier: d.accessTier,
@@ -84,7 +87,7 @@ public enum CosmosLayout {
     }
 
     /// 简单斥力松弛，保证星球之间不重叠（只在水平面推开）。
-    static func relax(_ specs: inout [PlanetSpec], iterations: Int = 40) {
+    static func relax(_ specs: inout [PlanetSpec], iterations: Int = 80) {
         guard specs.count > 1 else { return }
         for _ in 0..<iterations {
             var moved = false

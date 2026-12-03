@@ -57,7 +57,7 @@ struct DatasetRow: View {
                     .font(.caption)
                     .foregroundStyle(DesignTokens.Colors.ink3)
                     .lineLimit(1)
-                HStack(spacing: 6) {
+                FlowLayout(spacing: 6) {
                     TierBadge(tier: dataset.accessTier)
                     LLMBadge(use: dataset.llmCloudUse, showPrefix: false)
                 }
@@ -125,5 +125,22 @@ struct Card<Content: View>: View {
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .glassCard(tint: tint, stroke: stroke)
+    }
+}
+
+/// 英 / 日界面下标注：库的描述、步骤等目录正文目前只有中文原文（不机翻，避免引入事实偏差）。
+struct OriginalChineseNote: View {
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        if !locale.prefersChinese {
+            Label { Text("原文为中文") } icon: { Image(systemName: "character.bubble") }
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(DesignTokens.Colors.ink3)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Color.white.opacity(0.07), in: Capsule())
+                .dynamicTypeSize(...DesignTokens.TypeCap.controls)
+        }
     }
 }

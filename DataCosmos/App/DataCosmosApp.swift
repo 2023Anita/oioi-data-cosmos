@@ -11,13 +11,26 @@ struct DataCosmosApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            LocalizedRoot()
                 .environment(model)
                 .preferredColorScheme(.dark)
                 // 内容仍随系统字号缩放，但到 xxLarge 封顶，避免大字号下爆版（按钮 / 徽章另有更低上限）。
                 .dynamicTypeSize(...DesignTokens.TypeCap.content)
                 .tint(DesignTokens.Colors.ink)
         }
+    }
+}
+
+/// 按 App 内语言注入 locale；切换语言时以语言为 id 重建界面，所有文字即时换成新语言。
+struct LocalizedRoot: View {
+    @AppStorage(AppLanguage.storageKey) private var languageRaw = AppLanguage.system.rawValue
+
+    var body: some View {
+        let language = AppLanguage.from(languageRaw)
+        let _ = L10n.apply(language)
+        RootView()
+            .environment(\.locale, language.locale)
+            .id(language.resolvedCode)
     }
 }
 
