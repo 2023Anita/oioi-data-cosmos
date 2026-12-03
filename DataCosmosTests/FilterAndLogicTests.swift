@@ -1,0 +1,241 @@
+// OiOi 数据星图 · Data Cosmos — 筛选、雷达、对比台、注册指南、本地存储、布局与色板测试
+// Copyright (c) 2026 Lixin Yin. MIT License.
+
+import Foundation
+import XCTest
+#if canImport(DataCosmosCore)
+@testable import DataCosmosCore
+#endif
+
+final class FilterTests: XCTestCase {
+
+    func testGalaxyFilterMatchesCatalogCounts() throws {
+        let c = try Fixtures.bundledCatalog()
+        for g in c.galaxies {
+            var f = DatasetFilter()
+            f.galaxies = [g.no]
+            let primary = f.apply(to: c.datasets).filter { $0.galaxyNo == g.no }
+            XCTAssertEqual(primary.count, g.count, "星系 \(g.no)")
+        }
+    }
+
+    func testTierCeilingExcludesUnknownTier() throws {
+        let c = try Fixtures.bundledCatalog()
+        var f = DatasetFilter()
+        f.maxTier = .registration
+        let hits = f.apply(to: c.datasets)
+        XCTAssertFalse(hits.isEmpty)
+        XCTAssertTrue(hits.allSatisfy { ($0.accessTier?.rawValue ?? 99) <= 2 })
+        XCTAssertEqual(hits.first?.accessTier, .openDownload, "按准入从低到高排序")
+    }
+
+    func testCombinedFilters() throws {
+        let c = try Fixtures.bundledCatalog()
+        var f = DatasetFilter()
+        f.galaxies = [1]
+        f.dataTypes = [.ehr]
+        f.rings = [.green]
+        f.llmUse = [.allowed, .restricted]
+        let hits = f.apply(to: c.datasets)
+        for d in hits {
+            XCTAssertTrue(d.belongs(toGalaxy: 1))
+            XCTAssertTrue(d.dataTypes.contains(.ehr))
+            XCTAssertEqual(d.ring, .green)
+            XCTAssertNotEqual(d.llmCloudUse, .prohibited)
+        }
+    }
+
+    func testSpecialtySortsByFit() throws {
+        let c = try Fixtures.bundledCatalog()
+        var f = DatasetFilter()
+        f.specialty = "麻醉"
+        f.minFit = .medium
+        let hits = f.apply(to: c.datasets)
+        XCTAssertFalse(hits.isEmpty)
+        XCTAssertTrue(hits.allSatisfy { ($0.fit(for: "麻醉") ?? .low) >= .medium })
+        let weights = hits.map { $0.fit(for: "麻醉")!.weight }
+        XCTAssertEqual(weights, weights.sorted(by: >))
+    }
+
+    func testSearchIsCaseAndWidthInsensitiveAndRanksNames() throws {
+        let c = try Fixtures.bundledCatalog()
+        var f = DatasetFilter()
+        f.query = "ｍｉｍｉｃ-iv"            // 全角 + 大小写
+        let hits = f.apply(to: c.datasets)
+        XCTAssertEqual(hits.first?.id, "mimic-iv")
+        f.query = "脓毒症"
+        XCTAssertTrue(f.apply(to: c.datasets).contains { $0.id == "mimic-iv" })
+        f.query = "mimic 不存在的词xyz"
+        XCTAssertTrue(f.apply(to: c.datasets).isEmpty, "多个词取交集")
+    }
+
+    func testEmptyFilterReturnsAll() throws {
+        let c = try Fixtures.bundledCatalog()
+        XCTAssertTrue(DatasetFilter().isEmpty)
+        XCTAssertEqual(DatasetFilter().apply(to: c.datasets).count, c.datasets.count)
+    }
+}
+
+final class RadarAndCompareTests: XCTestCase {
+
+    func testRadarRequiresSpecialtyAndTypeAndRespectsQuickFilter() throws {
+        let c = try Fixtures.bundledCatalog()
+        var q = RadarQuery()
+        q.specialty = "重症"
+        q.dataTypes = [.ehr]
+        let all = RadarMatcher.run(q, on: c.datasets, limit: 500)
+        XCTAssertFalse(all.isEmpty)
+        for h in all {
+            XCTAssertNotNil(h.dataset.fit(for: "重症"))
+            XCTAssertTrue(h.dataset.dataTypes.contains(.ehr))
+            XCTAssertTrue((0...1).contains(h.radius))
+        }
+        XCTAssertEqual(all.map(\.score), all.map(\.score).sorted(by: >))
+        q.quick = .llmAllowed
+        XCTAssertTrue(RadarMatcher.run(q, on: c.datasets, limit: 500).allSatisfy { $0.dataset.llmCloudUse == .allowed })
+        q.quick = .tierAtMost3
+        XCTAssertTrue(RadarMatcher.run(q, on: c.datasets, limit: 500).allSatisfy { ($0.dataset.accessTier?.rawValue ?? 9) <= 3 })
+        XCTAssertTrue(RadarMatcher.isIllustrative)
+    }
+
+    func testRadarKeywordOnlyBoostsNeverClaimsVariable() throws {
+        let c = try Fixtures.bundledCatalog()
+        var q = RadarQuery()
+        q.keyword = "乳酸"
+        let hits = RadarMatcher.run(q, on: c.datasets, limit: 500)
+        var q2 = q
+        q2.keyword = ""
+        XCTAssertEqual(Set(hits.map(\.id)), Set(RadarMatcher.run(q2, on: c.datasets, limit: 500).map(\.id)),
+                       "关键词只影响排序，不增减候选（目录无变量级字段）")
+    }
+
+    func testCompareSelectionCapacityAndOrder() {
+        var s = CompareSelection()
+        XCTAssertEqual(s.add("a"), .added)
+        XCTAssertEqual(s.add("a"), .alreadyPresent)
+        XCTAssertEqual(s.add("b"), .added)
+        XCTAssertEqual(s.add("c"), .added)
+        XCTAssertEqual(s.add("d"), .full)
+        XCTAssertEqual(s.ids, ["a", "b", "c"])
+        s.toggle("b")
+        XCTAssertEqual(s.ids, ["a", "c"])
+        XCTAssertEqual(CompareSelection(ids: ["x", "x", "y", "z", "w"]).ids, ["x", "y", "z"])
+    }
+
+    func testCompareRowsAndDiff() throws {
+        let c = try Fixtures.bundledCatalog()
+        let ds = ["mimic-iv", "eicu-crd", "amsterdamumcdb"].compactMap { c[$0] }
+        XCTAssertEqual(ds.count, 3)
+        XCTAssertFalse(CompareRow.galaxy.differs(across: ds))
+        for row in CompareRow.allCases {
+            for d in ds { XCTAssertFalse(row.cell(for: d).text.isEmpty) }
+        }
+        XCTAssertEqual(CompareRow.llm.cell(for: ds[0]), .init(text: "有条件", isKey: true))
+    }
+}
+
+final class GuideAndStoreTests: XCTestCase {
+
+    func testGuidePlanFromCatalog() throws {
+        let c = try Fixtures.bundledCatalog()
+        let m = try XCTUnwrap(c["mimic-iv"])
+        let plan = GuidePlan(m)
+        XCTAssertEqual(plan.steps, m.accessStepsZh)
+        XCTAssertGreaterThanOrEqual(plan.materials.count, 3)
+        XCTAssertTrue(plan.pitfalls.contains { $0.kind == .llm })
+        XCTAssertTrue(plan.pitfalls.contains { $0.kind == .approvalTime })
+        XCTAssertEqual(plan.nextStep(completed: [0, 1]), 2)
+        XCTAssertEqual(plan.progress(completed: [0, 1, 99]), 2.0 / Double(plan.steps.count), accuracy: 1e-9)
+        XCTAssertNil(plan.nextStep(completed: Set(plan.steps.indices)))
+    }
+
+    func testFreeFeeIsNotAPitfall() throws {
+        let d = try Fixtures.dataset(id: "free")
+        XCTAssertFalse(GuidePlan(d).pitfalls.contains { $0.kind == .fee })
+        let paid = try Fixtures.dataset(id: "paid", extra: #""fee_note":1"#)
+        XCTAssertTrue(GuidePlan.isFree(paid.fee ?? ""))
+        XCTAssertFalse(GuidePlan.isFree("£ 9,000 / 年"))
+    }
+
+    func testLocalStoreRoundTrip() throws {
+        let suite = "dc.tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let s = LocalStore(defaults: defaults)
+        XCTAssertTrue(s.toggleFavorite("a"))
+        XCTAssertTrue(s.toggleFavorite("b"))
+        XCTAssertEqual(s.favorites, ["b", "a"])
+        XCTAssertFalse(s.toggleFavorite("a"))
+        XCTAssertEqual(s.favorites, ["b"])
+
+        var cmp = s.compare
+        cmp.add("x"); cmp.add("y")
+        s.compare = cmp
+        XCTAssertEqual(LocalStore(defaults: defaults).compare.ids, ["x", "y"])
+
+        s.setStep(2, done: true, for: "mimic-iv")
+        s.setStep(0, done: true, for: "mimic-iv")
+        s.setStep(2, done: false, for: "mimic-iv")
+        XCTAssertEqual(s.completedSteps("mimic-iv"), [0])
+
+        s.prune(validIDs: ["x"])
+        XCTAssertEqual(s.favorites, [])
+        XCTAssertEqual(s.compare.ids, ["x"])
+
+        s.lastGalaxy = 42
+        XCTAssertEqual(s.lastGalaxy, 1)
+        s.lastGalaxy = 7
+        XCTAssertEqual(s.lastGalaxy, 7)
+    }
+
+    func testCuratorPickIsDeterministicAndEasiest() throws {
+        let c = try Fixtures.bundledCatalog()
+        let g1 = c.datasets(inGalaxy: 1)
+        let p = try XCTUnwrap(CuratorPick.pick(in: g1))
+        XCTAssertEqual(p.accessTier?.rawValue, g1.compactMap { $0.accessTier?.rawValue }.min())
+        XCTAssertEqual(CuratorPick.pick(in: g1.reversed())?.id, p.id)
+    }
+}
+
+final class LayoutAndPaletteTests: XCTestCase {
+
+    func testLayoutDeterministicAndSeparated() throws {
+        let c = try Fixtures.bundledCatalog()
+        for g in c.galaxies {
+            let ds = c.datasets(inGalaxy: g.no)
+            let a = CosmosLayout.planets(for: ds, galaxyNo: g.no)
+            let b = CosmosLayout.planets(for: ds.shuffled(), galaxyNo: g.no)
+            XCTAssertEqual(a, b, "布局与输入顺序无关")
+            XCTAssertEqual(a.count, ds.count)
+            for i in 0..<a.count {
+                for j in (i + 1)..<a.count {
+                    let d = a[i].position - a[j].position
+                    let dist = (d.x * d.x + d.z * d.z).squareRoot()
+                    XCTAssertGreaterThan(dist, a[i].radius + a[j].radius - 0.05, "星系 \(g.no): \(a[i].id) 与 \(a[j].id) 重叠")
+                }
+            }
+        }
+        XCTAssertEqual(CosmosLayout.stars(galaxyNo: 3, count: 50), CosmosLayout.stars(galaxyNo: 3, count: 50))
+        XCTAssertNotEqual(CosmosLayout.stars(galaxyNo: 3, count: 50), CosmosLayout.stars(galaxyNo: 4, count: 50))
+    }
+
+    func testGalaxyPaletteAvoidsSemanticColors() {
+        XCTAssertEqual(Palette.galaxies.map(\.no), Array(1...11))
+        for g in Palette.galaxies {
+            for s in Palette.semantic {
+                XCTAssertGreaterThanOrEqual(Palette.deltaE2000(g.hex, s), 15, "星系 \(g.no) \(g.hex) 与语义色 \(s) 太近")
+            }
+        }
+        for (i, a) in Palette.galaxies.enumerated() {
+            for b in Palette.galaxies[(i + 1)...] {
+                XCTAssertGreaterThanOrEqual(Palette.deltaE2000(a.hex, b.hex), 10.5, "星系 \(a.no) 与 \(b.no) 太近")
+            }
+        }
+    }
+
+    func testDeltaEReferenceValue() {
+        // v1 视觉稿：1 号珊瑚 vs 红色语义 ≈ 6.9（与 app/tools/palette_check.py 一致）
+        XCTAssertEqual(Palette.deltaE2000(RGBHex(0xFF6B6B), RGBHex(0xFB4F6B)), 6.9, accuracy: 0.1)
+        XCTAssertEqual(Palette.deltaE2000(RGBHex(0x123456), RGBHex(0x123456)), 0, accuracy: 1e-9)
+    }
+}

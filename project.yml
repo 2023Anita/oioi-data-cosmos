@@ -1,0 +1,91 @@
+# OiOi 数据星图 · Data Cosmos — XcodeGen 工程定义
+# 生成：brew install xcodegen && xcodegen generate   （.xcodeproj 不入库）
+# 结构参照 2023Anita/oioi-sleep-magic（只读参考，未复制任何密钥）。
+name: DataCosmos
+
+options:
+  bundleIdPrefix: com.oioiacademy
+  developmentLanguage: zh-Hans
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
+    SWIFT_VERSION: "5.0"
+    # 与 Sleep Magic 同一开发者团队（公开仓库里已有的 Team ID，不是密钥）；如需更换改这里和 fastlane/Appfile
+    DEVELOPMENT_TEAM: Q363G77A3C
+    CODE_SIGN_STYLE: Automatic
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    # String Catalog 由 tools/build_strings.py 生成（manual），不让编译器自动抽取
+    SWIFT_EMIT_LOC_STRINGS: NO
+    ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+    DEAD_CODE_STRIPPING: YES
+    TARGETED_DEVICE_FAMILY: "1,2"
+
+targets:
+  DataCosmos:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: DataCosmos
+      - path: Config/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    dependencies:
+      - sdk: SceneKit.framework
+    settings:
+      base:
+        PRODUCT_NAME: DataCosmos
+        PRODUCT_BUNDLE_IDENTIFIER: com.oioiacademy.datacosmos
+        INFOPLIST_FILE: Config/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"          # iPhone + iPad
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
+
+  # 无宿主逻辑测试：Core（模型/筛选/雷达/对比/指南/存储/布局/色板）直接编进测试包，外加打包目录 catalog.json。
+  DataCosmosTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: DataCosmosTests
+      - path: DataCosmos/Core
+      - path: DataCosmos/Resources/catalog.json
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.oioiacademy.datacosmos.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: NO
+
+schemes:
+  DataCosmos:
+    build:
+      targets:
+        DataCosmos: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - DataCosmosTests
+    archive:
+      config: Release
+    profile:
+      config: Release
+    analyze:
+      config: Debug
