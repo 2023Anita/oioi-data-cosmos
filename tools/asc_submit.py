@@ -12,7 +12,7 @@ Steps (argv, comma separated):
   submit   create a review submission with the version and submit it for review
   release  release an approved version (PENDING_DEVELOPER_RELEASE) to the App Store; only on explicit owner OK
 App Privacy, price and availability are set in the App Store Connect website (no public API for privacy).
-Release type is always MANUAL: nothing goes live without a human pressing Release.
+Release type comes from metadata.json "releaseType" (MANUAL default; AFTER_APPROVAL = goes live automatically once approved, owner decision 2026-12-03).
 """
 import base64, hashlib, json, os, sys, time
 import jwt, requests
@@ -124,9 +124,9 @@ def step_meta(aid):
     if b["attributes"]["processingState"] != "VALID":
         sys.exit("Build is not VALID yet")
     call("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid, "attributes": {
-        "versionString": META["version"], "copyright": META["copyright"], "releaseType": "MANUAL"}}})
+        "versionString": META["version"], "copyright": META["copyright"], "releaseType": META.get("releaseType", "MANUAL")}}})
     call("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build", {"data": {"type": "builds", "id": b["id"]}})
-    print("Version: versionString/copyright/MANUAL/build set")
+    print(f"Version: versionString/copyright/releaseType={META.get('releaseType', 'MANUAL')}/build set")
     call("PATCH", f"/v1/apps/{aid}", {"data": {"type": "apps", "id": aid, "attributes": {
         "contentRightsDeclaration": META["contentRights"]}}})
     info = app_info(aid)
