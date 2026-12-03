@@ -43,6 +43,7 @@ jobs:
         run: |
           umask 077
           echo "$IOS_DIST_P12" | tr -d ' \n\r' | base64 --decode > "$RUNNER_TEMP/in.p12"
+          echo "p12 sha256: $(shasum -a 256 "$RUNNER_TEMP/in.p12" | cut -c1-64)  parts: ${#IOS_DIST_P12} chars"
           # Re-pack with the system LibreSSL so the macOS keychain accepts the format; this also checks the password.
           /usr/bin/openssl pkcs12 -in "$RUNNER_TEMP/in.p12" -passin env:IOS_DIST_P12_PASSWORD -nodes -out "$RUNNER_TEMP/dist.pem"
           /usr/bin/openssl x509 -in "$RUNNER_TEMP/dist.pem" -noout -subject -enddate
