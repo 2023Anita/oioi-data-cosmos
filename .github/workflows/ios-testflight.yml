@@ -41,7 +41,13 @@ jobs:
 
       - name: Decode distribution certificate (runner temp only)
         run: |
-          echo "$IOS_DIST_P12" | tr -d ' \n\r' | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          umask 077
+          echo "$IOS_DIST_P12" | tr -d ' \n\r' | base64 --decode > "$RUNNER_TEMP/in.p12"
+          # Re-pack with the system LibreSSL so the macOS keychain accepts the format; this also checks the password.
+          /usr/bin/openssl pkcs12 -in "$RUNNER_TEMP/in.p12" -passin env:IOS_DIST_P12_PASSWORD -nodes -out "$RUNNER_TEMP/dist.pem"
+          /usr/bin/openssl x509 -in "$RUNNER_TEMP/dist.pem" -noout -subject -enddate
+          /usr/bin/openssl pkcs12 -export -in "$RUNNER_TEMP/dist.pem" -passout env:IOS_DIST_P12_PASSWORD -name "Apple Distribution" -out "$RUNNER_TEMP/dist.p12"
+          rm -f "$RUNNER_TEMP/in.p12" "$RUNNER_TEMP/dist.pem"
           echo "DIST_P12_PATH=$RUNNER_TEMP/dist.p12" >> "$GITHUB_ENV"
           ls -la "$RUNNER_TEMP/dist.p12"
 
@@ -59,7 +65,7 @@ jobs:
 
       - name: Remove certificate file
         if: always()
-        run: rm -f "$RUNNER_TEMP/dist.p12"
+        run: rm -f "$RUNNER_TEMP/dist.p12" "$RUNNER_TEMP/in.p12" "$RUNNER_TEMP/dist.pem"
 
       - name: Internal group + tester, build status
         if: success()
