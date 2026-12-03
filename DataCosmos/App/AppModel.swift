@@ -53,7 +53,26 @@ final class AppModel {
         self.favorites = store.favorites
         self.compare = store.compare
         self.guideDatasetID = store.compare.ids.first ?? catalog["mimic-iv"]?.id ?? catalog.datasets.first?.id
+        #if DEBUG
+        applyQALaunchArguments()
+        #endif
     }
+
+    #if DEBUG
+    /// 仅 Debug 构建：App Store 截图用启动参数（-dc.qa.tab guide / -dc.qa.guide <id> / -dc.qa.open <id>）。
+    /// Release（上架包）不编译这段。
+    private func applyQALaunchArguments() {
+        let d = UserDefaults.standard
+        if let g = d.string(forKey: "dc.qa.guide"), catalog[g] != nil { guideDatasetID = g }
+        if let t = d.string(forKey: "dc.qa.tab"), let tab = AppTab(rawValue: t) { selectedTab = tab }
+        if let id = d.string(forKey: "dc.qa.open"), catalog[id] != nil {
+            var p = NavigationPath()
+            p.append(Route.dataset(id))
+            paths[.cosmos] = p
+            selectedTab = .cosmos
+        }
+    }
+    #endif
 
     // MARK: 星系
 
