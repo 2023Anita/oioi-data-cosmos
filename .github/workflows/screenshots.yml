@@ -55,6 +55,11 @@ jobs:
           shot en-3d 10 -dc.language en -dc.cosmosMode 3d -dc.lastGalaxy.v1 1
           shot ja-3d 10 -dc.language ja -dc.cosmosMode 3d -dc.lastGalaxy.v1 11
           shot ja-list 6 -dc.language ja -dc.cosmosMode list -dc.lastGalaxy.v1 3
+          for g in 3 4 5 6 7 8 9 10; do shot zh-g$g 9 -dc.language zh-Hans -dc.cosmosMode 3d -dc.lastGalaxy.v1 $g; done
+          shot zh-g2-again 14 -dc.language zh-Hans -dc.cosmosMode 3d -dc.lastGalaxy.v1 2
+          xcrun simctl spawn "$UDID" log show --last 15m --style compact \
+            --predicate 'process == "DataCosmos" AND (messageType == error OR eventMessage CONTAINS[c] "shader" OR eventMessage CONTAINS[c] "SceneKit" OR eventMessage CONTAINS[c] "metal")' \
+            > shots/app-log.txt 2>&1 || true
           ls -la shots
       - uses: actions/upload-artifact@v4
         if: always()

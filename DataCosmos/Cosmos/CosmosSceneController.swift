@@ -45,7 +45,7 @@ final class CosmosSceneController: NSObject {
     static let minPitch: Float = 0.18
     static let maxPitch: Float = 1.45
     static let fieldOfView: CGFloat = 60        // 水平视角
-    static let focusDistance: Float = 3.4
+    static let focusDistance: Float = 4.6
 
     override init() {
         super.init()
@@ -204,9 +204,13 @@ final class CosmosSceneController: NSObject {
         SCNTransaction.begin()
         SCNTransaction.animationDuration = reduceMotion ? 0.2 : DesignTokens.Motion.flyDuration
         SCNTransaction.animationTimingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-        rig.position = target.presentation.worldPosition
         distance = Self.focusDistance + Float(specs[id]?.radius ?? 0.3) * 2
         pitch = min(max(pitch, 0.6), 1.1)
+        // 焦点略低于星球：星球落在视口上部，不被底部小卡片挡住
+        let p = target.presentation.worldPosition
+        let up = SCNVector3(-sin(pitch) * sin(yaw), cos(pitch), -sin(pitch) * cos(yaw))
+        let k = distance * 0.24
+        rig.position = SCNVector3(p.x - up.x * k, p.y - up.y * k, p.z - up.z * k)
         applyOrbit()
         for (pid, node) in planetNodes { node.opacity = pid == id ? 1 : 0.32 }
         SCNTransaction.commit()
