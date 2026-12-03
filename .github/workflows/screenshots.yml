@@ -1,0 +1,57 @@
+name: Simulator screenshots (manual, for visual QA)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  shots:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - run: brew install xcodegen && xcodegen generate
+      - name: Boot simulator
+        run: |
+          DT=""
+          for name in "iPhone 17 Pro" "iPhone 16 Pro" "iPhone 17"; do
+            id=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys;n=sys.argv[1];print(next((d['identifier'] for d in json.load(sys.stdin)['devicetypes'] if d['name']==n),''))" "$name")
+            if [ -n "$id" ]; then DT="$id"; echo "Using $name"; break; fi
+          done
+          RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;r=[x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable'] and x['platform']=='iOS'];r.sort(key=lambda x:[int(p) for p in x['version'].split('.')]);print(r[-1]['identifier'])")
+          UDID=$(xcrun simctl create Shots "$DT" "$RT")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+      - name: Build & install
+        run: |
+          set -o pipefail
+          xcodebuild build -project DataCosmos.xcodeproj -scheme DataCosmos -configuration Debug \
+            -destination "id=$UDID" -derivedDataPath build/DD CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|BUILD" || true
+          APP=$(find build/DD/Build/Products -name "DataCosmos.app" -maxdepth 3 | head -1)
+          xcrun simctl install "$UDID" "$APP"
+      - name: Screenshots
+        run: |
+          mkdir -p shots
+          B=com.oioiacademy.datacosmos
+          shot() { # name, wait, args...
+            n=$1; w=$2; shift 2
+            xcrun simctl terminate "$UDID" $B 2>/dev/null || true
+            xcrun simctl launch "$UDID" $B "$@" >/dev/null
+            sleep "$w"
+            xcrun simctl io "$UDID" screenshot "shots/$n.png"
+          }
+          shot zh-3d-a 10 -dc.language zh-Hans -dc.cosmosMode 3d
+          sleep 6; xcrun simctl io "$UDID" screenshot shots/zh-3d-b-6s-later.png
+          shot zh-list 6 -dc.language zh-Hans -dc.cosmosMode list
+          shot en-3d 10 -dc.language en -dc.cosmosMode 3d
+          shot ja-3d 10 -dc.language ja -dc.cosmosMode 3d
+          shot ja-list 6 -dc.language ja -dc.cosmosMode list
+          ls -la shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots/
