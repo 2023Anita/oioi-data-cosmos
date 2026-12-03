@@ -43,20 +43,13 @@ jobs:
             sleep "$w"
             xcrun simctl io "$UDID" screenshot "shots/$n.png"
           }
-          shot zh-3d-a 10 -dc.language zh-Hans -dc.cosmosMode 3d -dc.lastGalaxy.v1 1
-          sleep 6; xcrun simctl io "$UDID" screenshot shots/zh-3d-b-6s-later.png
-          shot zh-g11 10 -dc.language zh-Hans -dc.cosmosMode 3d -dc.lastGalaxy.v1 11
-          shot zh-g2-43 10 -dc.language zh-Hans -dc.cosmosMode 3d -dc.lastGalaxy.v1 2
-          shot zh-select 8 -dc.language zh-Hans -dc.cosmosMode 3d -dc.lastGalaxy.v1 1 -dc.qa.select mimic-iv
-          shot en-select 8 -dc.language en -dc.cosmosMode 3d -dc.lastGalaxy.v1 1 -dc.qa.select mimic-iv
+          # 首页顶部（品牌头像徽章）+ 馆长推荐卡，三语 + 列表模式
+          shot zh-home-g5 10 -dc.language zh-Hans -dc.cosmosMode 3d -dc.lastGalaxy.v1 5
+          shot zh-home-g1 10 -dc.language zh-Hans -dc.cosmosMode 3d -dc.lastGalaxy.v1 1
+          shot en-home 10 -dc.language en -dc.cosmosMode 3d -dc.lastGalaxy.v1 5
+          shot ja-home 10 -dc.language ja -dc.cosmosMode 3d -dc.lastGalaxy.v1 5
+          shot zh-list 6 -dc.language zh-Hans -dc.cosmosMode list -dc.lastGalaxy.v1 5
           shot zh-legend 5 -dc.language zh-Hans -dc.cosmosMode 3d -dc.qa.legend YES
-          shot en-legend 5 -dc.language en -dc.cosmosMode 3d -dc.qa.legend YES
-          shot zh-list 6 -dc.language zh-Hans -dc.cosmosMode list -dc.lastGalaxy.v1 1
-          shot en-3d 10 -dc.language en -dc.cosmosMode 3d -dc.lastGalaxy.v1 1
-          shot ja-3d 10 -dc.language ja -dc.cosmosMode 3d -dc.lastGalaxy.v1 11
-          shot ja-list 6 -dc.language ja -dc.cosmosMode list -dc.lastGalaxy.v1 3
-          for g in 3 4 5 6 7 8 9 10; do shot zh-g$g 9 -dc.language zh-Hans -dc.cosmosMode 3d -dc.lastGalaxy.v1 $g; done
-          shot zh-g2-again 14 -dc.language zh-Hans -dc.cosmosMode 3d -dc.lastGalaxy.v1 2
           xcrun simctl spawn "$UDID" log show --last 15m --style compact \
             --predicate 'process == "DataCosmos" AND (messageType == error OR eventMessage CONTAINS[c] "shader" OR eventMessage CONTAINS[c] "SceneKit" OR eventMessage CONTAINS[c] "metal")' \
             > shots/app-log.txt 2>&1 || true

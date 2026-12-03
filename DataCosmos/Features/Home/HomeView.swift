@@ -110,11 +110,8 @@ struct HomeView: View {
 
     private func headerRow(titleFixed: Bool, legendText: Bool) -> some View {
         HStack(alignment: .center, spacing: 8) {
-            Image("CuratorCapybara")
-                .resizable().scaledToFill()
-                .frame(width: 36, height: 36)
-                .clipShape(Circle())
-                .accessibilityHidden(true)
+            // 品牌头像：完整显示（不裁切），圆形玻璃徽章；左缘与下方搜索框同一页边距。
+            CapybaraBadge(size: 44)
             VStack(alignment: .leading, spacing: 0) {
                 Text("OiOi 数据星图").font(.subheadline.weight(.bold)).lineLimit(1).minimumScaleFactor(0.75)
                 Text(verbatim: "DATA COSMOS").font(.caption2.weight(.semibold)).kerning(1.2)
@@ -369,10 +366,7 @@ struct CuratorCard: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                Image("CuratorCapybara")
-                    .resizable().scaledToFit()
-                    .frame(width: 48, height: 48)
-                    .accessibilityHidden(true)
+                CapybaraBadge(size: 52)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("馆长推荐 · 本星系准入最低")
                         .font(.caption2.weight(.semibold))

@@ -159,7 +159,7 @@ struct GuideDetailView: View {
         Card(stroke: Color(red: 0.98, green: 0.57, blue: 0.24).opacity(0.7)) {
             HStack {
                 SectionTitle(title: "坑点提醒", systemImage: "exclamationmark.triangle")
-                Image("CuratorCapybara").resizable().scaledToFit().frame(width: 36, height: 36).accessibilityHidden(true)
+                CapybaraBadge(size: 38, tint: .orange)
             }
             ForEach(plan.pitfalls) { p in
                 VStack(alignment: .leading, spacing: 3) {
