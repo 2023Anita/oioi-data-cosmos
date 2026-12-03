@@ -45,7 +45,7 @@ final class CosmosSceneController: NSObject {
     static let minPitch: Float = 0.18
     static let maxPitch: Float = 1.45
     static let fieldOfView: CGFloat = 60        // 水平视角
-    static let focusDistance: Float = 4.6
+    static let focusDistance: Float = 5.6
 
     override init() {
         super.init()
