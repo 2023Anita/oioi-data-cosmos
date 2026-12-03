@@ -359,9 +359,9 @@ final class CosmosHostView: UIView {
         // 预留左上角星系名牌、右上角复位钮；选中时预留底部小卡片区域
         var placed: [CGRect] = [CGRect(x: 0, y: 0, width: min(210, bounds.width * 0.6), height: 62),
                                 CGRect(x: bounds.width - 56, y: 0, width: 56, height: 56)]
-        if selected != nil {
-            placed.append(CGRect(x: 0, y: bounds.height - 170, width: bounds.width, height: 170))
-        }
+        // 底部：选中时是小卡片，否则是操作提示
+        let bottomReserve: CGFloat = selected != nil ? 170 : 40
+        placed.append(CGRect(x: 0, y: bounds.height - bottomReserve, width: bounds.width, height: bottomReserve))
         var visible = Set<String>()
         let limit = selected == nil ? Self.maxLabels : 5
         let safe = bounds.insetBy(dx: 4, dy: 4)

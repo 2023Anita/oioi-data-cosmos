@@ -70,6 +70,7 @@ struct HomeView: View {
             .frame(maxWidth: hSize == .regular ? 980 : .infinity)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .onAppear(perform: applyQALaunchArguments)
         .sheet(isPresented: $showList) {
             DatasetListSheet(title: listTitle, filter: listFilter) { id in
                 showList = false
@@ -88,7 +89,26 @@ struct HomeView: View {
         }
     }
 
+    /// 仅供截图核对（启动参数 -dc.qa.legend YES / -dc.qa.select <库 id>）；正常使用不会设置。
+    private func applyQALaunchArguments() {
+        let d = UserDefaults.standard
+        if d.bool(forKey: "dc.qa.legend") { showLegend = true }
+        if let id = d.string(forKey: "dc.qa.select"), !id.isEmpty {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { flyRequest = id }
+        }
+    }
+
+    /// 顶栏：标题完整显示优先；放不下时“图例”按钮先收成图标，再不行标题才缩小。
     private var header: some View {
+        ViewThatFits(in: .horizontal) {
+            headerRow(titleFixed: true, legendText: true)
+            headerRow(titleFixed: true, legendText: false)
+            headerRow(titleFixed: false, legendText: false)
+        }
+        .padding(.top, 6)
+    }
+
+    private func headerRow(titleFixed: Bool, legendText: Bool) -> some View {
         HStack(alignment: .center, spacing: 8) {
             Image("CuratorCapybara")
                 .resizable().scaledToFill()
@@ -96,34 +116,37 @@ struct HomeView: View {
                 .clipShape(Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
-                Text("OiOi 数据星图").font(.subheadline.weight(.bold)).lineLimit(1).minimumScaleFactor(0.8)
+                Text("OiOi 数据星图").font(.subheadline.weight(.bold)).lineLimit(1).minimumScaleFactor(0.75)
                 Text(verbatim: "DATA COSMOS").font(.caption2.weight(.semibold)).kerning(1.2)
                     .foregroundStyle(DesignTokens.Colors.ink3)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
-            .layoutPriority(0)
+            .fixedSize(horizontal: titleFixed, vertical: false)
             Spacer(minLength: 4)
             ModeToggle(mode: Binding(get: { mode }, set: { m in withAnimation(DesignTokens.Motion.spring) { modeRaw = m.rawValue } }))
                 .layoutPriority(1)
-            legendButton
+            legendButton(text: legendText)
                 .layoutPriority(1)
         }
-        .padding(.top, 6)
     }
 
-    /// “图例”按钮：宽度够时带文字，不够时只显示图标。
-    private var legendButton: some View {
+    /// “图例”按钮（图例与关于）：带文字或只显示图标。
+    private func legendButton(text: Bool) -> some View {
         Button { showLegend = true } label: {
-            ViewThatFits(in: .horizontal) {
-                Label("图例", systemImage: "info.circle")
-                    .font(DesignTokens.Typography.buttonSmall)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .padding(.horizontal, 12)
-                    .frame(height: 36)
-                Image(systemName: "info.circle")
-                    .font(.body.weight(.semibold))
-                    .frame(width: 36, height: 36)
+            Group {
+                if text {
+                    Label("图例", systemImage: "info.circle")
+                        .font(DesignTokens.Typography.buttonSmall)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .padding(.horizontal, 12)
+                        .frame(height: 36)
+                } else {
+                    Image(systemName: "info.circle")
+                        .font(.body.weight(.semibold))
+                        .frame(width: 36, height: 36)
+                }
             }
             .glassCard(cornerRadius: 18, interactive: true)
         }

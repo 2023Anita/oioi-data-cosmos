@@ -43,12 +43,18 @@ jobs:
             sleep "$w"
             xcrun simctl io "$UDID" screenshot "shots/$n.png"
           }
-          shot zh-3d-a 10 -dc.language zh-Hans -dc.cosmosMode 3d
+          shot zh-3d-a 10 -dc.language zh-Hans -dc.cosmosMode 3d -dc.lastGalaxy.v1 1
           sleep 6; xcrun simctl io "$UDID" screenshot shots/zh-3d-b-6s-later.png
-          shot zh-list 6 -dc.language zh-Hans -dc.cosmosMode list
-          shot en-3d 10 -dc.language en -dc.cosmosMode 3d
-          shot ja-3d 10 -dc.language ja -dc.cosmosMode 3d
-          shot ja-list 6 -dc.language ja -dc.cosmosMode list
+          shot zh-g11 10 -dc.language zh-Hans -dc.cosmosMode 3d -dc.lastGalaxy.v1 11
+          shot zh-g2-43 10 -dc.language zh-Hans -dc.cosmosMode 3d -dc.lastGalaxy.v1 2
+          shot zh-select 8 -dc.language zh-Hans -dc.cosmosMode 3d -dc.lastGalaxy.v1 1 -dc.qa.select mimic-iv
+          shot en-select 8 -dc.language en -dc.cosmosMode 3d -dc.lastGalaxy.v1 1 -dc.qa.select mimic-iv
+          shot zh-legend 5 -dc.language zh-Hans -dc.cosmosMode 3d -dc.qa.legend YES
+          shot en-legend 5 -dc.language en -dc.cosmosMode 3d -dc.qa.legend YES
+          shot zh-list 6 -dc.language zh-Hans -dc.cosmosMode list -dc.lastGalaxy.v1 1
+          shot en-3d 10 -dc.language en -dc.cosmosMode 3d -dc.lastGalaxy.v1 1
+          shot ja-3d 10 -dc.language ja -dc.cosmosMode 3d -dc.lastGalaxy.v1 11
+          shot ja-list 6 -dc.language ja -dc.cosmosMode list -dc.lastGalaxy.v1 3
           ls -la shots
       - uses: actions/upload-artifact@v4
         if: always()

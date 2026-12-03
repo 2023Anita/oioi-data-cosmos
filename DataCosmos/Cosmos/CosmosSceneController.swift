@@ -126,8 +126,8 @@ final class CosmosSceneController: NSObject {
     /// 让整个星系水平方向放进视口的距离（水平视角 60°）。
     var homeDistance: Float {
         let halfFov = Float(Self.fieldOfView / 2) * .pi / 180
-        // 竖屏较高的视口（iPad 竖放）也按宽度适配即可；留 8% 边距
-        return galaxyExtent * 1.08 / tan(halfFov)
+        // 按宽度适配（竖屏较高的视口也够用）
+        return galaxyExtent * 1.2 / tan(halfFov)   // 近处星球透视放大，留 20% 边距
     }
 
     var minDistance: Float { 1.6 }
@@ -376,16 +376,16 @@ final class CosmosSceneController: NSObject {
 
         // 中国可及性光环（倾斜）
         let ringColor = Palette.ring(spec.ring).uiColor
-        let ring = SCNTorus(ringRadius: r * 1.75, pipeRadius: spec.ring == .unknown ? 0.012 : 0.022)
+        let ring = SCNTorus(ringRadius: r * 1.7, pipeRadius: spec.ring == .unknown ? 0.010 : 0.016)
         let rm = SCNMaterial()
         rm.lightingModel = .constant
         rm.diffuse.contents = ringColor
         rm.emission.contents = ringColor
-        rm.emission.intensity = spec.ring == .unknown ? 0.5 : 1.3
+        rm.emission.intensity = spec.ring == .unknown ? 0.45 : 1.0
         ring.materials = [rm]
         let ringNode = SCNNode(geometry: ring)
         ringNode.name = "ring"
-        ringNode.eulerAngles = SCNVector3(0.35, 0, 0.3)
+        ringNode.eulerAngles = SCNVector3(1.2, 0, 0.35)   // 竖起来一些：俯视时是椭圆光环，不是一圈圆
         container.addChildNode(ringNode)
 
         // 命中区域放大，小星球也好点
