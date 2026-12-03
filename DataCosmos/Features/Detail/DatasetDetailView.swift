@@ -30,7 +30,7 @@ struct DatasetDetailView: View {
                     factsCard
                 }
                 .padding(.horizontal, DesignTokens.Spacing.page)
-                .padding(.bottom, 96)
+                .padding(.bottom, 16)
                 .readableColumn()
             }
         }
@@ -92,7 +92,7 @@ struct DatasetDetailView: View {
                               dataset.lastUpdate.map { "\(locString("更新")) \($0)" }, dataset.populationRegion]
                 .compactMap { $0 })
             if let s = dataset.summaryZh {
-                Text(verbatim: s).font(.callout).foregroundStyle(DesignTokens.Colors.ink2)
+                Text(verbatim: s).font(DesignTokens.Typography.reading).lineSpacing(2).foregroundStyle(DesignTokens.Colors.ink2)
             }
             HStack(spacing: 6) {
                 TierBadge(tier: dataset.accessTier)
@@ -335,7 +335,7 @@ struct DatasetDetailView: View {
     // MARK: - 底栏
 
     private var bottomBar: some View {
-        HStack(spacing: 10) {
+        ActionBar {
             Button {
                 if model.compare.contains(dataset.id) { model.removeFromCompare(dataset.id) }
                 else { model.addToCompare(dataset.id) }
@@ -345,24 +345,20 @@ struct DatasetDetailView: View {
                 } icon: {
                     Image(systemName: model.compare.contains(dataset.id) ? "checkmark" : "plus")
                 }
-                .frame(maxWidth: .infinity)
             }
-            .glassButton()
+            .actionButton()
             Button { model.openGuide(dataset.id) } label: {
                 Label("开始注册指南", systemImage: "arrow.right")
-                    .frame(maxWidth: .infinity)
             }
-            .glassButton(prominent: true, tint: DesignTokens.Colors.accent)
+            .actionButton(prominent: true)
+            .layoutPriority(1)
             if let u = dataset.homepageURL {
-                Link(destination: u) { Image(systemName: "globe").frame(width: 24) }
-                    .glassButton()
+                Link(destination: u) { Image(systemName: "globe") }
+                    .actionButton()
+                    .frame(width: DesignTokens.Control.height)
                     .accessibilityLabel(Text("打开官网"))
             }
         }
-        .controlSize(.large)
-        .padding(.horizontal, DesignTokens.Spacing.page)
-        .padding(.vertical, 8)
-        .readableColumn()
     }
 }
 
@@ -406,9 +402,12 @@ struct FlowChips: View {
             ForEach(items, id: \.self) { s in
                 Text(verbatim: s)
                     .font(.caption)
+                    .lineLimit(1)
                     .padding(.horizontal, 9)
-                    .frame(height: 24)
+                    .padding(.vertical, 3)
+                    .frame(minHeight: 24)
                     .background(Color.white.opacity(0.08), in: Capsule())
+                    .dynamicTypeSize(...DesignTokens.TypeCap.controls)
             }
         }
     }

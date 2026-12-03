@@ -14,6 +14,8 @@ struct DataCosmosApp: App {
             RootView()
                 .environment(model)
                 .preferredColorScheme(.dark)
+                // 内容仍随系统字号缩放，但到 xxLarge 封顶，避免大字号下爆版（按钮 / 徽章另有更低上限）。
+                .dynamicTypeSize(...DesignTokens.TypeCap.content)
                 .tint(DesignTokens.Colors.ink)
         }
     }

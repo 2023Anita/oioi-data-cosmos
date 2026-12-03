@@ -31,8 +31,11 @@ struct TierBadge: View {
         }
         .padding(.leading, 3)
         .padding(.trailing, compact ? 3 : 9)
-        .frame(height: 22)
+        .padding(.vertical, 2)
+        .frame(minHeight: 22)
         .background(c.opacity(0.16), in: Capsule())
+        .fixedSize()
+        .dynamicTypeSize(...DesignTokens.TypeCap.controls)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("准入等级"))
         .accessibilityValue(Text(loc(tier?.titleKey ?? "准入未知")))
@@ -51,9 +54,13 @@ struct LLMBadge: View {
             Text(loc(use.llmTitleKey)).font(.caption.weight(.semibold))
         }
         .foregroundStyle(c)
+        .lineLimit(1)
         .padding(.horizontal, 8)
-        .frame(height: 22)
+        .padding(.vertical, 2)
+        .frame(minHeight: 22)
         .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(c.opacity(0.8), lineWidth: 1))
+        .fixedSize()
+        .dynamicTypeSize(...DesignTokens.TypeCap.controls)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("云端大模型"))
         .accessibilityValue(Text(loc(use.llmTitleKey)))
@@ -72,9 +79,10 @@ struct RingBadge: View {
                 .frame(width: 13, height: 13)
                 .shadow(color: c.opacity(0.8), radius: 4)
             if showText {
-                Text(loc(ring.titleKey)).font(.caption.weight(.semibold)).foregroundStyle(c)
+                Text(loc(ring.titleKey)).font(.caption.weight(.semibold)).foregroundStyle(c).lineLimit(1)
             }
         }
+        .dynamicTypeSize(...DesignTokens.TypeCap.controls)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("中国可及性"))
         .accessibilityValue(Text(loc(ring.titleKey)))
@@ -94,9 +102,11 @@ struct Chip: View {
         }
         .foregroundStyle(selected ? Color.white : color)
         .padding(.horizontal, 12)
+        .padding(.vertical, 4)
         .frame(minHeight: 30)
         .background(selected ? Color.white.opacity(0.18) : Color.white.opacity(0.06), in: Capsule())
         .overlay(Capsule().strokeBorder(Color.white.opacity(selected ? 0.35 : 0.1), lineWidth: 1))
+        .dynamicTypeSize(...DesignTokens.TypeCap.controls)
     }
 }
 
@@ -110,6 +120,8 @@ struct DisclaimerTag: View {
             .padding(.vertical, 2)
             .foregroundStyle(Color(red: 0.02, green: 0.04, blue: 0.12))
             .background(Color.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+            .fixedSize()
+            .dynamicTypeSize(...DesignTokens.TypeCap.controls)
     }
 }
 

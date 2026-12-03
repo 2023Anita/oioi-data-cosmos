@@ -2922,25 +2922,25 @@
         }
       }
     },
-    "打开官网继续第 %lld 步": {
+    "打开官网 · 第 %lld 步": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Continue step %lld on the official site"
+            "value": "Official site · Step %lld"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "公式サイトで手順 %lld へ"
+            "value": "公式サイト · 手順 %lld"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "打开官网继续第 %lld 步"
+            "value": "打开官网 · 第 %lld 步"
           }
         }
       }

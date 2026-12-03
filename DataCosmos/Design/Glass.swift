@@ -93,3 +93,95 @@ struct GlassGroup<Content: View>: View {
         }
     }
 }
+
+// MARK: - 统一操作按钮
+
+/// 统一的操作按钮：约 15pt 半粗体、单行（必要时缩到 85%）、固定高度胶囊。
+/// prominent = 品牌粉实心主按钮；否则为玻璃次按钮。compact = 按内容宽度的小号按钮。
+struct ActionButtonStyle: ButtonStyle {
+    var prominent = false
+    var tint: Color = DesignTokens.Colors.accent
+    var compact = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        ActionButtonBody(configuration: configuration, prominent: prominent, tint: tint, compact: compact)
+    }
+}
+
+private struct ActionButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    let prominent: Bool
+    let tint: Color
+    let compact: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        let shape = Capsule(style: .continuous)
+        let label = configuration.label
+            .font(compact ? DesignTokens.Typography.buttonSmall : DesignTokens.Typography.button)
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+            .foregroundStyle(prominent ? Color.white : DesignTokens.Colors.ink)
+            .padding(.horizontal, compact ? 12 : 14)
+            .frame(maxWidth: compact ? nil : .infinity)
+            .frame(height: compact ? DesignTokens.Control.smallHeight : DesignTokens.Control.height)
+            .background { if prominent { shape.fill(tint.opacity(0.92)) } }
+            .contentShape(shape)
+        Group {
+            if #available(iOS 26.0, *) {
+                label.glassEffect(.regular.interactive(), in: shape)
+            } else {
+                label
+                    .background { if !prominent { shape.fill(.ultraThinMaterial) } }
+                    .overlay(shape.strokeBorder(Color.white.opacity(prominent ? 0.28 : 0.18), lineWidth: 1))
+            }
+        }
+        .opacity(isEnabled ? 1 : 0.45)
+        .scaleEffect(configuration.isPressed ? 0.97 : 1)
+        .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+        .dynamicTypeSize(...DesignTokens.TypeCap.controls)
+    }
+}
+
+extension View {
+    /// 统一操作按钮样式（见 ActionButtonStyle）。
+    func actionButton(prominent: Bool = false, tint: Color = DesignTokens.Colors.accent,
+                      compact: Bool = false) -> some View {
+        buttonStyle(ActionButtonStyle(prominent: prominent, tint: tint, compact: compact))
+    }
+}
+
+/// 底部操作栏：放进 .safeAreaInset(edge: .bottom)，滚动内容自动让位；
+/// 自带足够不透明的玻璃底 + 顶部渐隐，正文不会从按钮底下透出来。
+struct ActionBar<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        HStack(spacing: 10) { content() }
+            .padding(.horizontal, DesignTokens.Spacing.page)
+            .padding(.top, 10)
+            .padding(.bottom, 8)
+            .readableColumn()
+            .background { ActionBarBackdrop() }
+    }
+}
+
+private struct ActionBarBackdrop: View {
+    var body: some View {
+        ZStack {
+            Rectangle().fill(.ultraThinMaterial)
+            LinearGradient(colors: [DesignTokens.Colors.bg0.opacity(0.6), DesignTokens.Colors.bg0.opacity(0.94)],
+                           startPoint: .top, endPoint: .bottom)
+        }
+        .mask(
+            LinearGradient(stops: [.init(color: .clear, location: 0),
+                                   .init(color: .black, location: 0.3),
+                                   .init(color: .black, location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+        )
+        .padding(.top, -24)
+        .ignoresSafeArea(edges: .bottom)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}

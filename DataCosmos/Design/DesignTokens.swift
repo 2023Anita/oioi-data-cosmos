@@ -58,6 +58,34 @@ enum DesignTokens {
         static let caption = Font.system(.caption).weight(.medium)
         static let capsLabel = Font.system(.caption2).weight(.semibold)
         static let number = Font.system(.title3, design: .rounded).weight(.bold).monospacedDigit()
+        /// 主/次操作按钮（约 15pt，单行）
+        static let button = Font.system(.subheadline).weight(.semibold)
+        /// 小号按钮 / 工具按钮（约 13pt）
+        static let buttonSmall = Font.system(.footnote).weight(.semibold)
+        /// 分步、材料等阅读正文（约 15pt）
+        static let reading = Font.system(.subheadline)
+        /// 页面标题（档案 / 指南），比 hero 小一档
+        static let pageTitle = Font.system(.title).weight(.heavy)
+    }
+
+    // MARK: 控件尺寸
+    enum Control {
+        /// 底部操作栏按钮高度
+        static let height: CGFloat = 46
+        /// 小号按钮高度（换一个库、添加…）
+        static let smallHeight: CGFloat = 34
+        /// 进度环直径
+        static let ring: CGFloat = 50
+    }
+
+    /// 动态字体上限：仍随系统字号缩放，但超过上限不再放大，避免大字号下按钮折行、徽章溢出。
+    enum TypeCap {
+        /// 全 App 内容
+        static let content: DynamicTypeSize = .xxLarge
+        /// 阅读正文（指南分步 / 材料）
+        static let reading: DynamicTypeSize = .xLarge
+        /// 按钮、徽章、chip、进度环
+        static let controls: DynamicTypeSize = .xLarge
     }
 
     // MARK: 动效

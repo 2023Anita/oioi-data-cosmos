@@ -52,30 +52,40 @@ struct GuideDetailView: View {
                         .foregroundStyle(DesignTokens.Colors.ink3)
                 }
                 .padding(.horizontal, DesignTokens.Spacing.page)
-                .padding(.bottom, 96)
+                .padding(.bottom, 16)
                 .readableColumn()
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if let onSwitch {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: onSwitch) { Label("换一个库", systemImage: "arrow.left.arrow.right") }
-                }
-            }
-        }
-        .toolbar(embedded ? .visible : .automatic, for: .navigationBar)
+        // 页签内嵌时不要导航栏（“换一个库”改为标题区的小按钮），推入时保留返回按钮。
+        .toolbar(embedded ? .hidden : .automatic, for: .navigationBar)
         .safeAreaInset(edge: .bottom) { bottomBar(plan: plan, next: next) }
     }
 
     private func header(plan: GuidePlan, done: Set<Int>) -> some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Text("注册指南").font(.caption.weight(.semibold)).foregroundStyle(DesignTokens.Colors.ink3)
-                    TierBadge(tier: dataset.accessTier)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Text("注册指南").font(.caption.weight(.semibold)).foregroundStyle(DesignTokens.Colors.ink3)
+                TierBadge(tier: dataset.accessTier)
+                Spacer(minLength: 8)
+                if let onSwitch {
+                    Button(action: onSwitch) { Label("换一个库", systemImage: "arrow.left.arrow.right") }
+                        .actionButton(compact: true)
                 }
-                Text("\(dataset.nameEn) 申请路线").font(.system(size: 30, weight: .heavy)).minimumScaleFactor(0.6)
+            }
+            .dynamicTypeSize(...DesignTokens.TypeCap.controls)
+            headerBody(plan: plan, done: done)
+        }
+        .padding(.top, embedded ? 8 : 4)
+    }
+
+    private func headerBody(plan: GuidePlan, done: Set<Int>) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("\(dataset.nameEn) 申请路线")
+                    .font(DesignTokens.Typography.pageTitle)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
                 Text(verbatim: [dataset.fee, dataset.approvalTime.map { String($0.prefix(40)) }]
                     .compactMap { $0 }.joined(separator: " · "))
                     .font(.caption)
@@ -89,35 +99,38 @@ struct GuideDetailView: View {
             Spacer(minLength: 8)
             ProgressRing(progress: plan.progress(completed: done),
                          label: "\(done.intersection(Set(plan.steps.indices)).count)/\(plan.steps.count)")
-                .frame(width: 64, height: 64)
+                .frame(width: DesignTokens.Control.ring, height: DesignTokens.Control.ring)
         }
-        .padding(.top, 8)
     }
 
     private func stepsCard(plan: GuidePlan, done: Set<Int>, next: Int?) -> some View {
         Card {
             SectionTitle(title: "分步", systemImage: "list.number")
+            VStack(alignment: .leading, spacing: 2) {
             ForEach(Array(plan.steps.enumerated()), id: \.offset) { i, step in
                 let isDone = done.contains(i)
                 let isNext = next == i
                 Button {
                     model.setStep(i, done: !isDone, for: dataset.id)
                 } label: {
-                    HStack(alignment: .top, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Image(systemName: isDone ? "checkmark.circle.fill" : (isNext ? "\(min(i + 1, 50)).circle.fill" : "\(min(i + 1, 50)).circle"))
-                            .font(.title3)
+                            .font(.body)
                             .foregroundStyle(isDone ? DesignTokens.Colors.tier(.openDownload) : (isNext ? DesignTokens.Colors.focus : DesignTokens.Colors.ink3))
                         Text(verbatim: step)
-                            .font(.callout)
+                            .font(DesignTokens.Typography.reading)
+                            .lineSpacing(3)
                             .foregroundStyle(isDone ? DesignTokens.Colors.ink3 : Color.white)
                             .strikethrough(isDone, color: DesignTokens.Colors.ink3)
                             .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
                         if isNext {
                             Text("下一步").font(.caption2.weight(.bold)).foregroundStyle(DesignTokens.Colors.focus)
+                                .fixedSize()
                         }
                     }
-                    .padding(8)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
                     .background(isNext ? DesignTokens.Colors.focus.opacity(0.08) : .clear,
                                 in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
@@ -125,6 +138,8 @@ struct GuideDetailView: View {
                 .accessibilityAddTraits(isDone ? .isSelected : [])
                 .accessibilityHint(Text("轻点切换完成状态"))
             }
+            }
+            .dynamicTypeSize(...DesignTokens.TypeCap.reading)
         }
         .sensoryFeedback(.success, trigger: done.count)
     }
@@ -133,7 +148,8 @@ struct GuideDetailView: View {
         Card {
             SectionTitle(title: "所需材料", systemImage: "doc.on.clipboard")
             ForEach(plan.materials, id: \.self) { m in
-                Label { Text(verbatim: m).font(.callout) } icon: { Image(systemName: "checkmark.square") }
+                Label { Text(verbatim: m).font(DesignTokens.Typography.reading).lineSpacing(2) } icon: { Image(systemName: "checkmark.square") }
+                    .dynamicTypeSize(...DesignTokens.TypeCap.reading)
             }
         }
     }
@@ -155,25 +171,23 @@ struct GuideDetailView: View {
     }
 
     private func bottomBar(plan: GuidePlan, next: Int?) -> some View {
-        HStack(spacing: 10) {
+        ActionBar {
             ShareLink(item: materialsText(plan)) {
-                Label("材料清单", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                Label("材料清单", systemImage: "square.and.arrow.up")
             }
-            .glassButton()
+            .actionButton()
             if let u = dataset.homepageURL {
                 Link(destination: u) {
-                    Group {
-                        if let next { Text("打开官网继续第 \(next + 1) 步") } else { Text("打开官网") }
+                    if let next {
+                        Label { Text("打开官网 · 第 \(next + 1) 步") } icon: { Image(systemName: "safari") }
+                    } else {
+                        Label("打开官网", systemImage: "safari")
                     }
-                    .frame(maxWidth: .infinity)
                 }
-                .glassButton(prominent: true, tint: DesignTokens.Colors.accent)
+                .actionButton(prominent: true)
+                .layoutPriority(1)
             }
         }
-        .controlSize(.large)
-        .padding(.horizontal, DesignTokens.Spacing.page)
-        .padding(.vertical, 8)
-        .readableColumn()
     }
 
     private func materialsText(_ plan: GuidePlan) -> String {
@@ -193,14 +207,19 @@ struct ProgressRing: View {
     let label: String
     var body: some View {
         ZStack {
-            Circle().stroke(Color.white.opacity(0.12), lineWidth: 6)
+            Circle().stroke(Color.white.opacity(0.12), lineWidth: 5)
             Circle()
                 .trim(from: 0, to: progress)
-                .stroke(DesignTokens.Colors.tier(.openDownload), style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                .stroke(DesignTokens.Colors.tier(.openDownload), style: StrokeStyle(lineWidth: 5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .animation(DesignTokens.Motion.spring, value: progress)
-            Text(verbatim: label).font(.callout.weight(.bold).monospacedDigit())
+            Text(verbatim: label)
+                .font(.footnote.weight(.bold).monospacedDigit())
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+                .padding(.horizontal, 6)
         }
+        .dynamicTypeSize(...DesignTokens.TypeCap.controls)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("进度"))
         .accessibilityValue(Text(verbatim: label))

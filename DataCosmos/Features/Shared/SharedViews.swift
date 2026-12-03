@@ -109,9 +109,8 @@ struct ExternalLinkButton: View {
     var body: some View {
         Link(destination: url) {
             Label(title, systemImage: "arrow.up.right.square")
-                .frame(maxWidth: .infinity)
         }
-        .glassButton(prominent: prominent, tint: prominent ? DesignTokens.Colors.accent : nil)
+        .actionButton(prominent: prominent)
     }
 }
 

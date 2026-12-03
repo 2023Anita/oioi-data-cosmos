@@ -209,7 +209,7 @@ T = {
     "所需材料": ("What you need", "必要書類"),
     "坑点提醒": ("Watch out", "注意点"),
     "材料清单": ("Checklist", "チェックリスト"),
-    "打开官网继续第 %lld 步": ("Continue step %lld on the official site", "公式サイトで手順 %lld へ"),
+    "打开官网 · 第 %lld 步": ("Official site · Step %lld", "公式サイト · 手順 %lld"),
     "步骤与材料取自目录（核验 %@），以官方页面为准。勾选进度只保存在本机。": (
         "Steps and requirements come from the catalog (verified %@); official pages prevail. Progress is stored on this device only.",
         "手順と必要書類はカタログ（確認日 %@）によります。公式ページが優先されます。進捗はこの端末にのみ保存されます。"),

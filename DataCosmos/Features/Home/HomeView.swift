@@ -81,11 +81,13 @@ struct HomeView: View {
                     .frame(width: 40, height: 40)
             }
             .glassButton()
+            .dynamicTypeSize(...DesignTokens.TypeCap.controls)
             .accessibilityLabel(prefer2D ? Text("切换到 3D 星图") : Text("切换到 2D 星图"))
             Button { model.open(.about, in: .cosmos) } label: {
                 Image(systemName: "info.circle").frame(width: 40, height: 40)
             }
             .glassButton()
+            .dynamicTypeSize(...DesignTokens.TypeCap.controls)
             .accessibilityLabel(Text("关于与隐私"))
         }
         .padding(.top, 6)
@@ -146,13 +148,14 @@ struct HomeView: View {
         } label: {
             HStack(spacing: 6) {
                 Circle().fill(color).frame(width: 8, height: 8)
-                label.font(.footnote.weight(.medium))
+                label.font(.footnote.weight(.medium)).lineLimit(1)
             }
             .padding(.horizontal, 12)
-            .frame(height: 32)
+            .frame(height: DesignTokens.Control.smallHeight - 2)
             .glassCard(cornerRadius: 16, interactive: true)
         }
         .buttonStyle(.plain)
+        .dynamicTypeSize(...DesignTokens.TypeCap.controls)
     }
 
     @ViewBuilder
@@ -208,6 +211,7 @@ struct GalaxySwitcher: View {
                                 .overlay(Circle().strokeBorder(c.opacity(0.7), lineWidth: g.no == selected ? 0 : 1))
                         }
                         .buttonStyle(.plain)
+                        .dynamicTypeSize(...DesignTokens.TypeCap.controls)
                         .accessibilityLabel(Text(loc(g.nameZh)))
                         .accessibilityValue(Text("\(g.count) 个库"))
                         .accessibilityAddTraits(g.no == selected ? .isSelected : [])

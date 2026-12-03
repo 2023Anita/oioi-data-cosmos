@@ -23,7 +23,7 @@ struct CompareView: View {
                         }
                         Spacer()
                         Button { showPicker = true } label: { Label("添加", systemImage: "plus") }
-                            .glassButton()
+                            .actionButton(compact: true)
                             .disabled(model.compare.isFull)
                     }
                     if ds.isEmpty {
@@ -72,6 +72,7 @@ struct CompareView: View {
                     }
                     .buttonStyle(.plain)
                     .font(.callout)
+                    .dynamicTypeSize(...DesignTokens.TypeCap.controls)
                 }
                 .padding(10)
                 .frame(maxWidth: .infinity)
