@@ -1,8 +1,8 @@
 // OiOi 数据星图 · Data Cosmos
 // Copyright (c) 2026 Lixin Yin. Code: MIT License. Artwork: all rights reserved.
 //
-// 页签 2：变量雷达（v1 示意）。目录无变量级字段：候选库按“专科匹配 + 数据类型”筛出，关键词只影响排序，
-// 界面始终显示“示意”并说明不代表库内一定含该变量。
+// 页签 2：变量雷达（示意）。目录无变量级字段：关键词按库名/简介/选题文字（含中英日同义词）筛选，
+// 专科与数据类型点选后才参与筛选；界面始终显示“示意”并说明不代表库内一定含该变量。
 
 import SwiftUI
 
@@ -12,11 +12,13 @@ struct RadarView: View {
     @Environment(\.locale) private var locale
     @State private var query = RadarQuery()
     @State private var sweep = false
+    @FocusState private var keywordFocused: Bool
 
-    private var hits: [RadarHit] { RadarMatcher.run(query, on: model.catalog.datasets) }
+    private var result: RadarResult { RadarMatcher.search(query, on: model.catalog.datasets) }
 
     var body: some View {
-        let hits = self.hits
+        let result = self.result
+        let hits = result.hits
         ZStack {
             DeepSpaceBackground(tint: Color(red: 0.27, green: 0.83, blue: 1))
             ScrollView {
@@ -28,6 +30,7 @@ struct RadarView: View {
                     keywordField
                     illustrativeBanner
                     pickers
+                    resultSummary(result)
                     radarPlot(hits)
                         .frame(maxWidth: 420)
                         .frame(maxWidth: .infinity)
@@ -42,7 +45,7 @@ struct RadarView: View {
                         }
                         if hits.isEmpty {
                             ContentUnavailableView(LocalizedStringKey("没有符合条件的库"), systemImage: "scope",
-                                                   description: Text("换一个专科或数据类型试试"))
+                                                   description: Text(trimmedKeyword.isEmpty ? LocalizedStringKey("换一个专科或数据类型试试") : LocalizedStringKey("换个说法，或取消专科与类型筛选再试")))
                         }
                     }
                 }
@@ -51,15 +54,51 @@ struct RadarView: View {
                 .readableColumn()
             }
         }
+        .scrollDismissesKeyboard(.immediately)
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private var trimmedKeyword: String { query.keyword.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// 命中数 + 当前条件；类别回退时明说。
+    @ViewBuilder
+    private func resultSummary(_ r: RadarResult) -> some View {
+        let kw = trimmedKeyword
+        let n = r.total
+        let terms = r.fallbackTerms.joined(separator: " / ")
+        VStack(alignment: .leading, spacing: 4) {
+            if kw.isEmpty {
+                Text("共 \(n) 个库 · 输入关键词或点选专科、类型来缩小范围")
+            } else if !r.fallbackTerms.isEmpty {
+                Text("没有库的简介直接提到「\(kw)」，以下按相关类别「\(terms)」显示 \(n) 个")
+            } else {
+                Text("「\(kw)」命中 \(n) 个库")
+            }
+            if r.total > r.hits.count {
+                Text("雷达与列表显示前 \(r.hits.count) 个").foregroundStyle(DesignTokens.Colors.ink3)
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(DesignTokens.Colors.ink2)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var keywordField: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass").foregroundStyle(DesignTokens.Colors.ink3)
-            TextField("变量关键词，如 乳酸 / lactate", text: $query.keyword)
+            TextField("变量关键词，如 病理 / 血压 / sepsis", text: $query.keyword)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .submitLabel(.search)
+                .focused($keywordFocused)
+                .onSubmit { keywordFocused = false }
+            if !query.keyword.isEmpty {
+                Button { query.keyword = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(DesignTokens.Colors.ink3)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("清除"))
+            }
         }
         .padding(.horizontal, 14)
         .frame(height: 44)
@@ -69,7 +108,7 @@ struct RadarView: View {
     private var illustrativeBanner: some View {
         HStack(alignment: .top, spacing: 8) {
             DisclaimerTag(text: "示意")
-            Text("目录 v0 尚无变量级字段：以下按专科与数据类型匹配，关键词只用于排序，不代表库内一定含该变量。")
+            Text("目录尚无变量级字段：关键词按库名、简介和研究选题文字匹配（含中英日同义词），不代表库内一定含该变量。")
                 .font(.caption)
                 .foregroundStyle(DesignTokens.Colors.ink2)
         }

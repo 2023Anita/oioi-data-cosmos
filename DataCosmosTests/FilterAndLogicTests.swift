@@ -98,15 +98,50 @@ final class RadarAndCompareTests: XCTestCase {
         XCTAssertTrue(RadarMatcher.isIllustrative)
     }
 
-    func testRadarKeywordOnlyBoostsNeverClaimsVariable() throws {
+    func testRadarKeywordFiltersWithSynonymsAndFallback() throws {
         let c = try Fixtures.bundledCatalog()
         var q = RadarQuery()
+        XCTAssertNil(q.specialty, "默认不预选专科")
+        XCTAssertTrue(q.dataTypes.isEmpty, "默认不预选数据类型")
+
+        q.keyword = "病理"
+        let zh = RadarMatcher.search(q, on: c.datasets, limit: 500)
+        XCTAssertGreaterThan(zh.total, 0)
+        XCTAssertTrue(zh.fallbackTerms.isEmpty)
+        XCTAssertTrue(zh.hits.allSatisfy { RadarKeyword.matches("病理", in: $0.dataset) && $0.keywordMatched })
+        XCTAssertLessThan(zh.total, c.datasets.count, "关键词必须筛选，不能只排序")
+
+        q.keyword = "pathology"
+        XCTAssertEqual(Set(RadarMatcher.search(q, on: c.datasets, limit: 500).hits.map(\.id)), Set(zh.hits.map(\.id)),
+                       "英文同义词与中文命中同一批库")
+
+        q.keyword = "血压"
+        XCTAssertGreaterThan(RadarMatcher.search(q, on: c.datasets, limit: 500).total, 0)
+
+        // 乳酸没有库直接提到 → 按“检验/实验室”类别回退，并明示
         q.keyword = "乳酸"
-        let hits = RadarMatcher.run(q, on: c.datasets, limit: 500)
-        var q2 = q
-        q2.keyword = ""
-        XCTAssertEqual(Set(hits.map(\.id)), Set(RadarMatcher.run(q2, on: c.datasets, limit: 500).map(\.id)),
-                       "关键词只影响排序，不增减候选（目录无变量级字段）")
+        let lac = RadarMatcher.search(q, on: c.datasets, limit: 500)
+        XCTAssertEqual(lac.fallbackTerms, ["检验", "实验室"])
+        XCTAssertGreaterThan(lac.total, 0)
+
+        // 完全无关的词：空结果、无回退
+        q.keyword = "zzqqxx"
+        let none = RadarMatcher.search(q, on: c.datasets, limit: 500)
+        XCTAssertEqual(none.total, 0)
+        XCTAssertTrue(none.fallbackTerms.isEmpty)
+
+        // 关键词 + 点选专科：两者同时满足
+        q.keyword = "病理"
+        q.specialty = "肿瘤"
+        let both = RadarMatcher.search(q, on: c.datasets, limit: 500)
+        XCTAssertTrue(both.hits.allSatisfy { $0.dataset.fit(for: "肿瘤") != nil })
+        XCTAssertLessThanOrEqual(both.total, zh.total)
+    }
+
+    func testRadarShortAbbreviationsMatchWholeWordsOnly() {
+        XCTAssertTrue(RadarKeyword.contains("mimic-iv icu 数据", "icu"))
+        XCTAssertTrue(RadarKeyword.contains("胸部ct影像", "ct"))
+        XCTAssertFalse(RadarKeyword.contains("project electronic", "ct"))
     }
 
     func testCompareSelectionCapacityAndOrder() {

@@ -166,11 +166,16 @@ T = {
 
     # 雷达
     "按变量找库 · 星图里标出 · 准入越近越容易": ("Find databases by variable · closer to center = easier access", "変数からデータベースを探す · 中心に近いほど申請しやすい"),
-    "变量关键词，如 乳酸 / lactate": ("Variable keyword, e.g. lactate", "変数キーワード（例：乳酸 / lactate）"),
+    "变量关键词，如 病理 / 血压 / sepsis": ("Keyword, e.g. pathology / blood pressure / sepsis", "キーワード（例：病理 / 血圧 / sepsis）"),
     "示意": ("Illustrative", "イメージ"),
-    "目录 v0 尚无变量级字段：以下按专科与数据类型匹配，关键词只用于排序，不代表库内一定含该变量。": (
-        "Catalog v0 has no variable-level fields: matches are by specialty and data type; the keyword only affects ordering and does not mean a database contains that variable.",
-        "カタログ v0 には変数単位の項目がありません。診療科とデータ種別で照合し、キーワードは並び順にのみ使います。その変数を含むとは限りません。"),
+    "目录尚无变量级字段：关键词按库名、简介和研究选题文字匹配（含中英日同义词），不代表库内一定含该变量。": (
+        "The catalog has no variable-level fields yet: keywords match database names, summaries and example topics (with Chinese/English/Japanese synonyms), which does not guarantee a database contains that variable.",
+        "カタログには変数単位の項目がまだありません。キーワードはデータベース名・概要・研究テーマの文字（日中英の同義語を含む）で照合します。その変数を含むとは限りません。"),
+    "共 %lld 个库 · 输入关键词或点选专科、类型来缩小范围": ("%lld databases · type a keyword or tap a specialty or data type to narrow down", "全 %lld 件 · キーワード入力、または診療科・データ種別で絞り込み"),
+    "「%@」命中 %lld 个库": ("“%@” matched %lld databases", "「%@」に一致：%lld 件"),
+    "没有库的简介直接提到「%@」，以下按相关类别「%@」显示 %lld 个": ("No summary mentions “%1$@” directly; showing %3$lld in the related category “%2$@”", "「%@」を直接含む概要はありません。関連カテゴリ「%@」で %lld 件を表示"),
+    "雷达与列表显示前 %lld 个": ("Radar and list show the top %lld", "レーダーとリストは上位 %lld 件を表示"),
+    "换个说法，或取消专科与类型筛选再试": ("Try another word, or clear the specialty and data type filters", "別の言葉で試すか、診療科とデータ種別の絞り込みを外してください"),
     "全部": ("All", "すべて"),
     "快捷筛选": ("Quick filter", "クイックフィルター"),
     "匹配": ("match", "適合"),
