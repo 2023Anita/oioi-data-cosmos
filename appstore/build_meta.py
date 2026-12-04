@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes appstore/metadata.json (App Store text for OiOi Data Cosmos 1.0.0) and checks Apple's length limits."""
+"""Writes appstore/metadata.json (App Store text for OiOi Data Cosmos 1.0.1) and checks Apple's length limits."""
 import json, os
 
 EN_DESC = """OiOi Data Cosmos is a pocket atlas of 243 public medical and cross-disciplinary research databases, arranged as 11 galaxies you can explore in 3D. It helps researchers, clinicians and students answer the practical questions that come before any analysis: Which database fits my question? How authoritative is it? How do I get access, and how long will it take?
@@ -19,7 +19,7 @@ What each entry covers
 Tools
 · 3D cosmos: drag to rotate, pinch to zoom, tap a planet to fly in; or switch to a list of all 11 galaxies
 · Search across all 243 databases
-· Variable radar (illustrative): shortlist candidate databases by specialty and data type; it does not guarantee a database contains a given variable
+· Variable radar (illustrative): find candidate databases by keyword (with Chinese, English and Japanese synonyms), specialty and data type; it does not guarantee a database contains a given variable
 · Compare: put up to 3 databases side by side
 · Access guide: tick off registration steps; your progress stays on your device
 · Saved: keep a shortlist
@@ -50,7 +50,7 @@ JA_DESC = """OiOi データ星図は、世界の公開医学・学際研究デ�
 機能
 ・3D 星図：ドラッグで回転、ピンチで拡大、惑星をタップして接近。11 星系のリスト表示にも切り替え可能
 ・243 件の横断検索
-・変数レーダー（目安）：専門分野とデータの種類から候補を絞り込み（特定の変数を含むことを保証するものではありません）
+・変数レーダー（目安）：キーワード（日中英の同義語に対応）、専門分野、データの種類から候補を絞り込み（特定の変数を含むことを保証するものではありません）
 ・比較台：最大 3 件を並べて比較
 ・申請ガイド：手順にチェックを付けて進捗を管理（端末内に保存）
 ・お気に入り
@@ -81,7 +81,7 @@ ZH_DESC = """OiOi 数据星图收录 243 个全球公开医学及交叉学科数
 功能
 · 3D 星图：拖动旋转、双指缩放、轻点星球飞近；也可切换为 11 个星系的列表
 · 243 个库全文搜索
-· 变量雷达（示意）：按专科和数据类型筛出候选库，不代表库内一定含某个变量
+· 变量雷达（示意）：按关键词（含中英日同义词）、专科和数据类型找候选库，不代表库内一定含某个变量
 · 对比台：最多 3 个库并排对比
 · 注册指南：逐步勾选，进度只保存在本机
 · 收藏：建立自己的候选清单
@@ -96,10 +96,10 @@ ZH_DESC = """OiOi 数据星图收录 243 个全球公开医学及交叉学科数
 信息仅供科研参考，不构成医疗建议。各库政策会变化，申请前请以官网为准。本 App 为独立工具，不代表任何数据方，与各数据方均非官方合作。发现错误欢迎来信：ylx3020129@gmail.com"""
 
 META = {
-    "version": "1.0.0",
-    "build": "8",
+    "version": "1.0.1",
+    "build": "9",
     "copyright": "2026 Lixin Yin",
-    "releaseType": "AFTER_APPROVAL",  # owner 2026-12-03: release automatically once approved
+    "releaseType": "AFTER_APPROVAL",  # owner 2026-12-05: 1.0.1 release automatically once approved
     "primaryCategory": "REFERENCE",
     "secondaryCategory": "EDUCATION",
     "privacyPolicyUrl": "https://2023anita.github.io/oioi-data-cosmos/privacy.html",
@@ -118,7 +118,7 @@ META = {
             "medical and cross-disciplinary research databases is a static JSON file bundled in the app.\n\n"
             "How to review: open the app. Tab 1 (Cosmos) shows one galaxy in 3D - drag to rotate, pinch to zoom, tap a planet to see a card, "
             "then View details for the full entry. The 3D | List toggle at the top switches to a list of all 11 galaxies; the info button "
-            "explains the legend and has the language switch (English / Japanese / Chinese). Other tabs: Variable Radar (illustrative shortlist by specialty and data type), Compare (up to 3), "
+            "explains the legend and has the language switch (English / Japanese / Chinese). Other tabs: Variable Radar (illustrative shortlist by keyword, specialty and data type), Compare (up to 3), "
             "Access Guide (step checklist), Saved. Saved items, the comparison and checklist progress are stored only on the device "
             "(UserDefaults); About & Privacy > Clear on-device data removes them.\n\n"
             "External links (official websites, papers, sources) open in Safari only when the user taps them.\n\n"
@@ -136,6 +136,7 @@ META = {
             "promotionalText": "Which medical database fits your study, and how do you get access? Explore 243 public research databases in 11 galaxies, with official sources for every entry.",
             "keywords": "dataset,database,medical,research,cohort,EHR,ICU,imaging,genomics,clinical trial,data access,AI",
             "description": EN_DESC,
+            "whatsNew": '• Variable Radar: keywords now filter results, with Chinese, English and Japanese synonyms (e.g. pathology)\n• No specialty or data type is preselected; they apply only when tapped\n• Shows the match count, plus a clear button',
         },
         "ja": {
             "name": "OiOi データ星図",
@@ -143,6 +144,7 @@ META = {
             "promotionalText": "研究に合う医学データベースはどれ？どう申請する？公開研究データベース 243 件を 11 の星系で探索。各項目に公式の出典と確認日つき。",
             "keywords": "データセット,コホート,電子カルテ,ICU,医用画像,ゲノム,臨床試験,AI",
             "description": JA_DESC,
+            "whatsNew": '• 変数レーダー：キーワードで結果を絞り込めるようになりました（日中英の同義語に対応）\n• 診療科とデータ種別の初期選択を廃止し、タップしたときだけ適用\n• 一致件数の表示とクリアボタンを追加',
         },
         "zh-Hans": {
             "name": "OiOi 数据星图",
@@ -150,6 +152,7 @@ META = {
             "promotionalText": "哪个医学数据库适合你的课题？怎么注册、要等多久？在 11 个星系里探索 243 个公开科研数据库，每条附官方来源与核验日期。",
             "keywords": "数据集,科研,队列,电子病历,重症,医学影像,基因组,临床试验,大模型,AI",
             "description": ZH_DESC,
+            "whatsNew": '• 变量雷达：输入关键词现在会直接筛选结果，支持中英日同义词（如 病理 / pathology）\n• 不再预选专科和数据类型，点选后才参与筛选\n• 显示命中数量，新增清除按钮',
         },
     },
 }
