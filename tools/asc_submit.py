@@ -368,6 +368,43 @@ def step_releasetype(aid):
     version(aid)
 
 
+EUROPE = ["AUT","BEL","BGR","HRV","CYP","CZE","DNK","EST","FIN","FRA","DEU","GRC","HUN","IRL","ITA","LVA","LTU","LUX","MLT","NLD",
+          "POL","PRT","ROU","SVK","SVN","ESP","SWE","GBR","CHE","NOR","ISL","LIE"]
+ADD_TERR = ["JPN", "KOR"] + EUROPE
+
+
+def _terr(aid):
+    a = call("GET", f"/v1/apps/{aid}/appAvailabilityV2")
+    av = a["data"]["id"]
+    out, url = [], f"/v2/appAvailabilities/{av}/territoryAvailabilities?limit=200&include=territory"
+    while url:
+        d = call("GET", url)
+        out += d["data"]
+        nxt = d.get("links", {}).get("next")
+        url = nxt.replace(API, "") if nxt else None
+    return out
+
+
+def step_territories(aid):
+    rows = _terr(aid)
+    on = sorted(r["relationships"]["territory"]["data"]["id"] for r in rows if r["attributes"].get("available"))
+    print("available:", len(on), on)
+    for r in rows:
+        t = r["relationships"]["territory"]["data"]["id"]
+        if t in ADD_TERR:
+            print(t, r["attributes"])
+
+
+def step_addterr(aid):
+    for r in _terr(aid):
+        t = r["relationships"]["territory"]["data"]["id"]
+        if t in ADD_TERR and not r["attributes"].get("available"):
+            x = call("PATCH", f"/v1/territoryAvailabilities/{r['id']}", {"data": {"type": "territoryAvailabilities", "id": r["id"],
+                     "attributes": {"available": True}}})
+            print(t, "->", "ok" if x is not None else "FAILED")
+    step_territories(aid)
+
+
 if __name__ == "__main__":
     steps = (sys.argv[1] if len(sys.argv) > 1 else "check").split(",")
     a = app()
