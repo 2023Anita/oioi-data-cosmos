@@ -11,7 +11,7 @@ INT_HINTS = ('count', '.no', 'rawValue', '+ 1', 'open', 'cn)', 'llm', 'galaxyNo'
 def placeholder(expr):
     e = expr.strip()
     # 整数插值：计数类变量名约定为 n / open / cn / llm，或表达式含 .count / .no / rawValue / + 1 / galaxyNo
-    if e in ('n', 'open', 'cn', 'llm') or any(h in e for h in ('.count', '.no', 'rawValue', '+ 1', 'galaxyNo')):
+    if e in ('n', 'open', 'cn', 'llm') or e.endswith('Count') or any(h in e for h in ('.count', '.no', 'rawValue', '+ 1', 'galaxyNo')):
         return '%lld'
     return '%@'
 
