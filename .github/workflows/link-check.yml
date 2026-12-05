@@ -1,0 +1,19 @@
+name: Monthly link check
+
+on:
+  schedule:
+    - cron: "0 1 1 * *"   # 每月 1 日 01:00 UTC（北京时间 09:00）
+  workflow_dispatch:
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/link_check.py --out link_report.md
+      - run: cat link_report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: link-report
+          path: link_report.md

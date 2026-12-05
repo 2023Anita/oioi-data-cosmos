@@ -102,6 +102,7 @@ struct DatasetDetailView: View {
                 FeeBadge(tier: dataset.feeTier)
                 LLMBadge(use: dataset.llmCloudUse)
                 RingBadge(ring: dataset.ring)
+                if dataset.isStale { StaleBadge(year: dataset.derived?.lastUpdateYear) }
             }
         }
         .padding(.top, 8)

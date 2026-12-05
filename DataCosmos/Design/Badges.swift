@@ -91,6 +91,28 @@ struct FeeBadge: View {
     }
 }
 
+/// “3 年以上未更新”提示（最近更新 ≤ 2022）。
+struct StaleBadge: View {
+    let year: Int?
+    var body: some View {
+        let c = Color(red: 0.6, green: 0.64, blue: 0.78)
+        HStack(spacing: 4) {
+            Image(systemName: "clock.badge.exclamationmark").imageScale(.small)
+            Text("3 年以上未更新").font(.caption.weight(.semibold))
+        }
+        .foregroundStyle(c)
+        .lineLimit(1)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 2)
+        .frame(minHeight: 22)
+        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(c.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [3, 2])))
+        .fixedSize()
+        .dynamicTypeSize(...DesignTokens.TypeCap.controls)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("3 年以上未更新"))
+    }
+}
+
 struct RingBadge: View {
     let ring: RingLevel
     var showText = true

@@ -61,6 +61,7 @@ struct DatasetRow: View {
                     TierBadge(tier: dataset.accessTier)
                     FeeBadge(tier: dataset.feeTier)
                     LLMBadge(use: dataset.llmCloudUse, showPrefix: false)
+                    if dataset.isStale { StaleBadge(year: dataset.derived?.lastUpdateYear) }
                 }
             }
             Spacer(minLength: 4)

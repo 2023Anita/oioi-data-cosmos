@@ -116,6 +116,29 @@
         }
       }
     },
+    "3 年以上未更新": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not updated in 3+ years"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3年以上更新なし"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 年以上未更新"
+          }
+        }
+      }
+    },
     "3D 星图": {
       "extractionState": "manual",
       "localizations": {

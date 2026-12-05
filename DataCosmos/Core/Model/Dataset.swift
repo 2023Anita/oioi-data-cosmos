@@ -193,10 +193,15 @@ public struct Derived: Codable, Hashable, Sendable {
     public let material: PlanetMaterial?
     public let sampleN: Double?
     public let validatedByCount: Int?
+    /// 最近更新年份（从 last_update 解析）
+    public let lastUpdateYear: Int?
+    /// 最近更新在 2022 年或更早
+    public let stale: Bool
 
     enum CodingKeys: String, CodingKey {
         case ruleVersion = "rule_version", chinaRing = "china_ring", gem, material
         case sampleN = "sample_n", validatedByCount = "validated_by_count"
+        case lastUpdateYear = "last_update_year", stale
     }
 
     public init(from decoder: Decoder) throws {
@@ -207,6 +212,8 @@ public struct Derived: Codable, Hashable, Sendable {
         material = try c.decodeIfPresent(PlanetMaterial.self, forKey: .material)
         sampleN = try c.decodeIfPresent(Double.self, forKey: .sampleN)
         validatedByCount = try c.decodeIfPresent(Int.self, forKey: .validatedByCount)
+        lastUpdateYear = try c.decodeIfPresent(Int.self, forKey: .lastUpdateYear)
+        stale = try c.decodeIfPresent(Bool.self, forKey: .stale) ?? false
     }
 }
 
@@ -359,6 +366,9 @@ public extension Dataset {
     }
 
     var material: PlanetMaterial { derived?.material ?? .forPrimaryType(dataTypes.first) }
+
+    /// 3 年以上未更新（最近更新 ≤ 2022）
+    var isStale: Bool { derived?.stale ?? false }
 
     var primaryType: DataType { dataTypes.first ?? .other }
 
