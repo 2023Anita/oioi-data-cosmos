@@ -287,7 +287,9 @@ final class LayoutAndPaletteTests: XCTestCase {
     }
 
     func testFeeTierDecodingFilterAndUsableForMe() throws {
-        let free = try Fixtures.dataset(id: "a", extra: #""fee_tier":"free","llm_cloud_use":"allowed","china_access":{"level":"green"}"#)
+        let freeJSON = Fixtures.datasetJSON(id: "a", extra: #""fee_tier":"free","china_access":{"level":"green"}"#)
+            .replacingOccurrences(of: #""llm_cloud_use":"restricted""#, with: #""llm_cloud_use":"allowed""#)
+        let free = try JSONDecoder().decode(Dataset.self, from: Data(freeJSON.utf8))
         let paid = try Fixtures.dataset(id: "b", extra: #""fee_tier":"paid","fee_i18n":{"en":"From £3,000 for 3 years","ja":"3年 £3,000〜"}"#)
         let odd = try Fixtures.dataset(id: "c", extra: #""fee_tier":"something_new""#)
         let none = try Fixtures.dataset(id: "d")
