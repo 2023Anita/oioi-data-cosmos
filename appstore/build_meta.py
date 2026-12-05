@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes appstore/metadata.json (App Store text for OiOi Data Cosmos 1.0.1) and checks Apple's length limits."""
+"""Writes appstore/metadata.json (App Store text for OiOi Data Cosmos 1.0.2) and checks Apple's length limits."""
 import json, os
 
 EN_DESC = """OiOi Data Cosmos is a pocket atlas of 243 public medical and cross-disciplinary research databases, arranged as 11 galaxies you can explore in 3D. It helps researchers, clinicians and students answer the practical questions that come before any analysis: Which database fits my question? How authoritative is it? How do I get access, and how long will it take?
@@ -96,10 +96,10 @@ ZH_DESC = """OiOi 数据星图收录 243 个全球公开医学及交叉学科数
 信息仅供科研参考，不构成医疗建议。各库政策会变化，申请前请以官网为准。本 App 为独立工具，不代表任何数据方，与各数据方均非官方合作。发现错误欢迎来信：ylx3020129@gmail.com"""
 
 META = {
-    "version": "1.0.1",
-    "build": "9",
+    "version": "1.0.2",
+    "build": "12",
     "copyright": "2026 Lixin Yin",
-    "releaseType": "AFTER_APPROVAL",  # owner 2026-12-05: 1.0.1 release automatically once approved
+    "releaseType": "MANUAL",  # 1.0.2: owner has not authorized automatic release
     "primaryCategory": "REFERENCE",
     "secondaryCategory": "EDUCATION",
     "privacyPolicyUrl": "https://2023anita.github.io/oioi-data-cosmos/privacy.html",
@@ -114,8 +114,10 @@ META = {
         "contactEmail": "ylx3020129@gmail.com",
         "demoAccountRequired": False,
         "notes": (
-            "No login, no account and no in-app purchases. The app makes no network requests of its own: the catalogue of 243 public "
-            "medical and cross-disciplinary research databases is a static JSON file bundled in the app.\n\n"
+            "No login, no account and no in-app purchases. The catalogue of 243 public medical and cross-disciplinary research databases "
+            "is a static JSON file bundled in the app. The only network request: at launch the app downloads one public static file "
+            "(https://2023anita.github.io/oioi-data-cosmos/news.json) for the Data Updates sheet, with no identifiers and no user data; "
+            "offline it uses the bundled copy. The Data Updates sheet opens once at launch when there are unread items (bell icon on the Cosmos tab reopens it).\n\n"
             "How to review: open the app. Tab 1 (Cosmos) shows one galaxy in 3D - drag to rotate, pinch to zoom, tap a planet to see a card, "
             "then View details for the full entry. The 3D | List toggle at the top switches to a list of all 11 galaxies; the info button "
             "explains the legend and has the language switch (English / Japanese / Chinese). Other tabs: Variable Radar (illustrative shortlist by keyword, specialty and data type), Compare (up to 3), "
@@ -136,7 +138,7 @@ META = {
             "promotionalText": "Which medical database fits your study, and how do you get access? Explore 243 public research databases in 11 galaxies, with official sources for every entry.",
             "keywords": "dataset,database,medical,research,cohort,EHR,ICU,imaging,genomics,clinical trial,data access,AI",
             "description": EN_DESC,
-            "whatsNew": '• Variable Radar: keywords now filter results, with Chinese, English and Japanese synonyms (e.g. pathology)\n• No specialty or data type is preselected; they apply only when tapped\n• Shows the match count, plus a clear button',
+            "whatsNew": '• New Data Updates: get notified of major dataset changes (access, pauses, new releases) and what\'s coming, with official sources\n• Fee tiers: free, free for academic use, partly paid and paid, plus a "Usable for me" filter on Home\n• China access rechecked against the latest NIH and PhysioNet restrictions\n• Approval times and last-updated dates filled in; datasets not updated in 3+ years are flagged',
         },
         "ja": {
             "name": "OiOi データ星図",
@@ -144,7 +146,7 @@ META = {
             "promotionalText": "研究に合う医学データベースはどれ？どう申請する？公開研究データベース 243 件を 11 の星系で探索。各項目に公式の出典と確認日つき。",
             "keywords": "データセット,コホート,電子カルテ,ICU,医用画像,ゲノム,臨床試験,AI",
             "description": JA_DESC,
-            "whatsNew": '• 変数レーダー：キーワードで結果を絞り込めるようになりました（日中英の同義語に対応）\n• 診療科とデータ種別の初期選択を廃止し、タップしたときだけ適用\n• 一致件数の表示とクリアボタンを追加',
+            "whatsNew": '• 「データの動き」を追加：アクセス変更・一時停止・新バージョンなどの重要な変更と今後の更新を公式ソース付きでお知らせ\n• 料金区分：無料・学術無料・一部有料・有料を表示し、ホームで「使える」絞り込みが可能に\n• NIH と PhysioNet の最新の制限に合わせて中国からのアクセス可否を再確認\n• 審査期間と最終更新日を補完し、3年以上更新のないデータベースを表示',
         },
         "zh-Hans": {
             "name": "OiOi 数据星图",
@@ -152,7 +154,7 @@ META = {
             "promotionalText": "哪个医学数据库适合你的课题？怎么注册、要等多久？在 11 个星系里探索 243 个公开科研数据库，每条附官方来源与核验日期。",
             "keywords": "数据集,科研,队列,电子病历,重症,医学影像,基因组,临床试验,大模型,AI",
             "description": ZH_DESC,
-            "whatsNew": '• 变量雷达：输入关键词现在会直接筛选结果，支持中英日同义词（如 病理 / pathology）\n• 不再预选专科和数据类型，点选后才参与筛选\n• 显示命中数量，新增清除按钮',
+            "whatsNew": '• 新增“数据动态”：数据库有重大变化（准入、暂停、新版本）或即将更新时提醒，附官方来源\n• 费用分级：免费、学术免费、部分收费、收费一目了然，首页可筛选“我能用”\n• 复核中国可及性：NIH 受控库与 PhysioNet 最新限制已更新\n• 补全审批周期与最近更新时间，3 年以上未更新的库会标出',
         },
     },
 }
