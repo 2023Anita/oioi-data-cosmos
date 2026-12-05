@@ -111,7 +111,7 @@ struct DatasetDetailView: View {
         HStack(spacing: 8) {
             StatTile(value: dataset.sampleSize, caption: "样本量")
             StatTile(value: dataset.dataVolume, caption: "数据体量")
-            StatTile(value: dataset.feeText(languageCode: model.language.languageCode?.identifier), caption: "费用")
+            StatTile(value: dataset.feeText(languageCode: locale.language.languageCode?.identifier), caption: "费用")
         }
     }
 
