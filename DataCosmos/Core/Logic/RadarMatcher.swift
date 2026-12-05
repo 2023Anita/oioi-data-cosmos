@@ -15,12 +15,13 @@ public struct RadarQuery: Equatable, Sendable {
     public var quick: QuickFilter = .all
 
     public enum QuickFilter: String, CaseIterable, Sendable, Identifiable {
-        case all, chinaApplicable, tierAtMost3, llmAllowed
+        case all, chinaApplicable, free, tierAtMost3, llmAllowed
         public var id: String { rawValue }
         public var titleKey: String {
             switch self {
             case .all: return "全部"
             case .chinaApplicable: return "中国可申请"
+            case .free: return "学术免费"
             case .tierAtMost3: return "≤3 级准入"
             case .llmAllowed: return "大模型可以"
             }
@@ -49,6 +50,7 @@ public enum RadarMatcher {
         switch q {
         case .all: return true
         case .chinaApplicable: return d.ring == .green
+        case .free: return d.feeTier.isFreeForAcademic
         case .tierAtMost3: return (d.accessTier?.rawValue ?? 9) <= 3
         case .llmAllowed: return d.llmCloudUse == .allowed
         }

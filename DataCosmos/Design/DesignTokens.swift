@@ -30,6 +30,7 @@ enum DesignTokens {
         static func tier(_ t: AccessTier?) -> Color { Palette.tier(t).color }
         static func ring(_ r: RingLevel) -> Color { Palette.ring(r).color }
         static func llm(_ u: UseLevel) -> Color { Palette.llm(u).color }
+        static func fee(_ f: FeeTier) -> Color { Palette.fee(f).color }
         static func compareSlot(_ i: Int) -> Color { Palette.compareSlots[i % Palette.compareSlots.count].color }
     }
 

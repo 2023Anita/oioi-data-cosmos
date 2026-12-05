@@ -59,6 +59,7 @@ struct DatasetRow: View {
                     .lineLimit(1)
                 FlowLayout(spacing: 6) {
                     TierBadge(tier: dataset.accessTier)
+                    FeeBadge(tier: dataset.feeTier)
                     LLMBadge(use: dataset.llmCloudUse, showPrefix: false)
                 }
             }

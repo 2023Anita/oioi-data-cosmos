@@ -69,6 +69,17 @@ public enum Palette {
         }
     }
 
+    public static func fee(_ f: FeeTier) -> RGBHex {
+        switch f {
+        case .free: return RGBHex(0x34D399)
+        case .freeCloudCosts: return RGBHex(0x7FDBFF)
+        case .academicFreeCommercialPaid: return RGBHex(0xA3E635)
+        case .conditional: return RGBHex(0xFBBF24)
+        case .paid: return RGBHex(0xFB923C)
+        case .unknown: return RGBHex(0x9AA3C7)
+        }
+    }
+
     public static func llm(_ u: UseLevel) -> RGBHex {
         switch u {
         case .allowed: return RGBHex(0x34D399)

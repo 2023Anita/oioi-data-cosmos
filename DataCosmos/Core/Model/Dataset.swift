@@ -230,6 +230,10 @@ public struct Dataset: Identifiable, Decodable, Sendable {
     public let accessStepsZh: [String]
     public let requirementsZh: String?
     public let fee: String?
+    /// 收费分级（fee_tier 覆盖文件）；缺省为 .unknown
+    public let feeTier: FeeTier
+    /// 费用的英 / 日短句（fee_recheck.json 提供时才有），键 en / ja
+    public let feeI18n: [String: String]
     public let approvalTime: String?
     public let individualEligible: Bool?
     public let accessMode: [AccessMode]
@@ -263,7 +267,7 @@ public struct Dataset: Identifiable, Decodable, Sendable {
         case dataTypes = "data_types", sampleSize = "sample_size", timeSpan = "time_span"
         case populationRegion = "population_region", latestVersion = "latest_version", lastUpdate = "last_update"
         case accessTier = "access_tier", accessStepsZh = "access_steps_zh", requirementsZh = "requirements_zh"
-        case fee, approvalTime = "approval_time", individualEligible = "individual_eligible"
+        case fee, feeTier = "fee_tier", feeI18n = "fee_i18n", approvalTime = "approval_time", individualEligible = "individual_eligible"
         case accessMode = "access_mode", dataVolume = "data_volume", license, commercialUse = "commercial_use"
         case llmCloudUse = "llm_cloud_use", llmNoteZh = "llm_note_zh", ethicsNoteZh = "ethics_note_zh"
         case specialties, exampleTopicsZh = "example_topics_zh", linkageZh = "linkage_zh"
@@ -298,6 +302,8 @@ public struct Dataset: Identifiable, Decodable, Sendable {
         accessStepsZh = try c.decodeIfPresent([String].self, forKey: .accessStepsZh) ?? []
         requirementsZh = try c.decodeIfPresent(String.self, forKey: .requirementsZh)
         fee = try c.decodeIfPresent(String.self, forKey: .fee)
+        feeTier = try c.decodeIfPresent(FeeTier.self, forKey: .feeTier) ?? .unknown
+        feeI18n = try c.decodeIfPresent([String: String].self, forKey: .feeI18n) ?? [:]
         approvalTime = try c.decodeIfPresent(String.self, forKey: .approvalTime)
         individualEligible = try c.decodeIfPresent(Bool.self, forKey: .individualEligible)
         accessMode = try c.decodeIfPresent([AccessMode].self, forKey: .accessMode) ?? []
@@ -360,6 +366,14 @@ public extension Dataset {
 
     var homepageURL: URL? { homepage.flatMap(URL.init(string:)) }
     var sourceURLs: [URL] { sources.compactMap(URL.init(string:)) }
+
+    /// 费用说明：英 / 日界面优先用对应语言短句，没有则回退中文原文。
+    func feeText(languageCode: String?) -> String? {
+        if let code = languageCode, code != "zh", let t = feeI18n[code] ?? (code == "ja" ? nil : feeI18n["en"]) {
+            return t
+        }
+        return fee
+    }
 
     /// 显示名：中文界面用中文全名，其余语言用英文名。
     func displayName(preferChinese: Bool) -> String { preferChinese ? nameZh : nameEn }

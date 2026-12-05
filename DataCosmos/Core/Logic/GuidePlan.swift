@@ -46,7 +46,7 @@ public struct GuidePlan: Sendable {
         if d.llmCloudUse == .restricted || d.llmCloudUse == .prohibited, let n = d.llmNoteZh {
             p.append(GuidePitfall(kind: .llm, textZh: n))
         }
-        if let f = d.fee, !GuidePlan.isFree(f) { p.append(GuidePitfall(kind: .fee, textZh: f)) }
+        if let f = d.fee, !(d.feeTier == .unknown ? GuidePlan.isFree(f) : d.feeTier == .free) { p.append(GuidePitfall(kind: .fee, textZh: f)) }
         if let e = d.ethicsNoteZh { p.append(GuidePitfall(kind: .ethics, textZh: e)) }
         pitfalls = p.filter { !$0.textZh.isEmpty }
     }

@@ -68,6 +68,50 @@ public enum UseLevel: String, CaseIterable, Codable, Sendable, Identifiable {
     }
 }
 
+/// 收费分级（fee_tier）：由官方费用页归类，App 内配合原文费用说明显示。
+public enum FeeTier: String, CaseIterable, Codable, Sendable, Identifiable {
+    case free
+    case freeCloudCosts = "free_cloud_costs"
+    case academicFreeCommercialPaid = "academic_free_commercial_paid"
+    case conditional
+    case paid
+    case unknown
+
+    public var id: String { rawValue }
+
+    public init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        self = FeeTier(rawValue: raw) ?? .unknown
+    }
+
+    public var titleKey: String {
+        switch self {
+        case .free: return "免费"
+        case .freeCloudCosts: return "免费·云端自付"
+        case .academicFreeCommercialPaid: return "学术免费·商用收费"
+        case .conditional: return "部分收费"
+        case .paid: return "收费"
+        case .unknown: return "费用未公开"
+        }
+    }
+
+    public var glyph: String {
+        switch self {
+        case .free: return "0"
+        case .freeCloudCosts: return "☁"
+        case .academicFreeCommercialPaid: return "¢"
+        case .conditional: return "±"
+        case .paid: return "$"
+        case .unknown: return "?"
+        }
+    }
+
+    /// 学术用户拿到数据本身不需要付费（云端算力/商用费用除外）。
+    public var isFreeForAcademic: Bool {
+        self == .free || self == .freeCloudCosts || self == .academicFreeCommercialPaid
+    }
+}
+
 public enum DataType: String, CaseIterable, Codable, Sendable, Identifiable {
     case ehr, imaging, omics, waveform, text, survey, registry, benchmark, ontology,
          environment, socioeconomic, chemistry, modelReady = "model-ready", other

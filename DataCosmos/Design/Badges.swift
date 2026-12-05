@@ -67,6 +67,30 @@ struct LLMBadge: View {
     }
 }
 
+struct FeeBadge: View {
+    let tier: FeeTier
+    var compact = false
+
+    var body: some View {
+        let c = DesignTokens.Colors.fee(tier)
+        HStack(spacing: 4) {
+            Text(verbatim: tier.glyph).font(.caption.weight(.heavy))
+            if !compact { Text(loc(tier.titleKey)).font(.caption.weight(.semibold)) }
+        }
+        .foregroundStyle(c)
+        .lineLimit(1)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 2)
+        .frame(minHeight: 22)
+        .background(c.opacity(0.14), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .fixedSize()
+        .dynamicTypeSize(...DesignTokens.TypeCap.controls)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("费用"))
+        .accessibilityValue(Text(loc(tier.titleKey)))
+    }
+}
+
 struct RingBadge: View {
     let ring: RingLevel
     var showText = true

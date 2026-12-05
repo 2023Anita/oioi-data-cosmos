@@ -277,6 +277,29 @@
         }
       }
     },
+    "「我能用」= 个人可申请 + 中国可申请 + 学术免费 + 大模型可以": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"Usable for me\" = individuals can apply + open to China + free for research + cloud LLM allowed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「すぐ使える」＝個人で申請可＋中国から申請可＋学術無料＋クラウドLLM可"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「我能用」= 个人可申请 + 中国可申请 + 学术免费 + 大模型可以"
+          }
+        }
+      }
+    },
     "丁香": {
       "extractionState": "manual",
       "localizations": {
@@ -1124,6 +1147,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "光环颜色与含金量宝石为规则估算；准入、费用、许可等以各库官方页面为准。"
+          }
+        }
+      }
+    },
+    "免费": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免费"
+          }
+        }
+      }
+    },
+    "免费·云端自付": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free · you pay cloud costs"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料・クラウド費用は自己負担"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免费·云端自付"
           }
         }
       }
@@ -2531,6 +2600,75 @@
         }
       }
     },
+    "学术免费": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free for research"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "学術無料"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "学术免费"
+          }
+        }
+      }
+    },
+    "学术免费 %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free for research %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "学術無料 %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "学术免费 %lld"
+          }
+        }
+      }
+    },
+    "学术免费·商用收费": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free for research · paid for commercial"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "学術無料・商用有料"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "学术免费·商用收费"
+          }
+        }
+      }
+    },
     "学术影响": {
       "extractionState": "manual",
       "localizations": {
@@ -3083,6 +3221,52 @@
         }
       }
     },
+    "我能用": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usable for me"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すぐ使える"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我能用"
+          }
+        }
+      }
+    },
+    "我能用 %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usable for me %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すぐ使える %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我能用 %lld"
+          }
+        }
+      }
+    },
     "所需材料": {
       "extractionState": "manual",
       "localizations": {
@@ -3194,6 +3378,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "按变量找库 · 星图里标出 · 准入越近越容易"
+          }
+        }
+      }
+    },
+    "按官方费用页归类；金额和条件以详情页原文为准": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grouped from each official fee page; see the detail page for exact amounts and terms"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公式の料金ページに基づく分類です。金額と条件は詳細ページの原文をご確認ください"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按官方费用页归类；金额和条件以详情页原文为准"
           }
         }
       }
@@ -3378,6 +3585,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "收藏"
+          }
+        }
+      }
+    },
+    "收费": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有料"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收费"
+          }
+        }
+      }
+    },
+    "收费 %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有料 %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收费 %lld"
           }
         }
       }
@@ -5337,6 +5590,29 @@
         }
       }
     },
+    "费用未公开": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fee not published"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "費用非公開"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "费用未公开"
+          }
+        }
+      }
+    },
     "越靠近星系中心，越容易申请": {
       "extractionState": "manual",
       "localizations": {
@@ -5517,6 +5793,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "选择数据库"
+          }
+        }
+      }
+    },
+    "部分收费": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fees in some cases"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "条件により有料"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分收费"
           }
         }
       }

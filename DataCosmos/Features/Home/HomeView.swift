@@ -177,8 +177,14 @@ struct HomeView: View {
         let open = all.filter { $0.accessTier == .openDownload }.count
         let cn = all.filter { $0.ring == .green }.count
         let llm = all.filter { $0.llmCloudUse == .allowed }.count
+        let free = all.filter { $0.feeTier.isFreeForAcademic }.count
+        let paid = all.filter { $0.feeTier == .paid || $0.feeTier == .conditional }.count
+        let mine = all.filter(DatasetFilter.isUsableForMe).count
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
+                quickChip(Text("我能用 \(mine)"), title: "我能用", color: DesignTokens.Colors.fee(.free)) { f in f.usableForMe = true }
+                quickChip(Text("学术免费 \(free)"), title: "学术免费", color: DesignTokens.Colors.fee(.academicFreeCommercialPaid)) { f in f.feeTiers = [.free, .freeCloudCosts, .academicFreeCommercialPaid] }
+                quickChip(Text("收费 \(paid)"), title: "收费", color: DesignTokens.Colors.fee(.paid)) { f in f.feeTiers = [.paid, .conditional] }
                 quickChip(Text("直接下载 \(open)"), title: "直接下载", color: DesignTokens.Colors.tier(.openDownload)) { f in f.maxTier = .openDownload }
                 quickChip(Text("中国可申请 \(cn)"), title: "中国可申请", color: DesignTokens.Colors.ring(.green)) { f in f.rings = [.green] }
                 quickChip(Text("大模型可以 \(llm)"), title: "大模型可以", color: DesignTokens.Colors.llm(.allowed)) { f in f.llmUse = [.allowed] }
@@ -269,6 +275,16 @@ struct LegendSheet: View {
                         VStack(alignment: .leading, spacing: 6) {
                             ForEach(AccessTier.allCases) { t in TierBadge(tier: t) }
                         }
+                    }
+                    Card {
+                        SectionTitle(title: "费用", systemImage: "dollarsign.circle")
+                        FlowLayout(spacing: 8) {
+                            ForEach(FeeTier.allCases) { f in FeeBadge(tier: f) }
+                        }
+                        Text("按官方费用页归类；金额和条件以详情页原文为准")
+                            .font(.caption2).foregroundStyle(DesignTokens.Colors.ink3)
+                        Text("「我能用」= 个人可申请 + 中国可申请 + 学术免费 + 大模型可以")
+                            .font(.caption2).foregroundStyle(DesignTokens.Colors.ink3)
                     }
                     Card {
                         SectionTitle(title: "云端大模型", systemImage: "exclamationmark.shield")
@@ -383,6 +399,7 @@ struct CuratorCard: View {
                     }
                     FlowLayout(spacing: 6) {
                         TierBadge(tier: dataset.accessTier)
+                        FeeBadge(tier: dataset.feeTier)
                         LLMBadge(use: dataset.llmCloudUse)
                         RingBadge(ring: dataset.ring)
                     }

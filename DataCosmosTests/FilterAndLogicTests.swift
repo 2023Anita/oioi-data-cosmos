@@ -285,4 +285,26 @@ final class LayoutAndPaletteTests: XCTestCase {
         XCTAssertEqual(Palette.deltaE2000(RGBHex(0xFF6B6B), RGBHex(0xFB4F6B)), 6.9, accuracy: 0.1)
         XCTAssertEqual(Palette.deltaE2000(RGBHex(0x123456), RGBHex(0x123456)), 0, accuracy: 1e-9)
     }
+
+    func testFeeTierDecodingFilterAndUsableForMe() throws {
+        let free = try Fixtures.dataset(id: "a", extra: #""fee_tier":"free","llm_cloud_use":"allowed","china_access":{"level":"green"}"#)
+        let paid = try Fixtures.dataset(id: "b", extra: #""fee_tier":"paid","fee_i18n":{"en":"From £3,000 for 3 years","ja":"3年 £3,000〜"}"#)
+        let odd = try Fixtures.dataset(id: "c", extra: #""fee_tier":"something_new""#)
+        let none = try Fixtures.dataset(id: "d")
+        XCTAssertEqual(free.feeTier, .free)
+        XCTAssertEqual(paid.feeTier, .paid)
+        XCTAssertEqual(odd.feeTier, .unknown)
+        XCTAssertEqual(none.feeTier, .unknown)
+        XCTAssertEqual(paid.feeText(languageCode: "en"), "From £3,000 for 3 years")
+        XCTAssertEqual(paid.feeText(languageCode: "ja"), "3年 £3,000〜")
+        XCTAssertEqual(paid.feeText(languageCode: "zh"), "免费")
+        XCTAssertEqual(none.feeText(languageCode: "en"), "免费")
+        var f = DatasetFilter()
+        f.feeTiers = [.paid]
+        XCTAssertEqual(f.apply(to: [free, paid, odd]).map(\.id), ["b"])
+        XCTAssertTrue(DatasetFilter.isUsableForMe(free))
+        XCTAssertFalse(DatasetFilter.isUsableForMe(paid))
+        XCTAssertTrue(RadarMatcher.passesQuick(.free, free))
+        XCTAssertFalse(RadarMatcher.passesQuick(.free, paid))
+    }
 }

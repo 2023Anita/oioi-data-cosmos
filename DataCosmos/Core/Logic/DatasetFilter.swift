@@ -13,6 +13,10 @@ public struct DatasetFilter: Equatable, Sendable {
     public var rings: Set<RingLevel> = []
     public var llmUse: Set<UseLevel> = []
     public var individualOnly: Bool = false
+    /// 收费分级；空 = 不限
+    public var feeTiers: Set<FeeTier> = []
+    /// 「我能用」：个人可申请 + 中国可申请（绿）+ 学术免费 + 云端大模型可以
+    public var usableForMe: Bool = false
     public var specialty: String? = nil
     public var minFit: Fit = .low
 
@@ -29,11 +33,18 @@ public struct DatasetFilter: Equatable, Sendable {
         if !rings.isEmpty && !rings.contains(d.ring) { return false }
         if !llmUse.isEmpty && !llmUse.contains(d.llmCloudUse) { return false }
         if individualOnly && d.individualEligible != true { return false }
+        if !feeTiers.isEmpty && !feeTiers.contains(d.feeTier) { return false }
+        if usableForMe && !DatasetFilter.isUsableForMe(d) { return false }
         if let specialty {
             guard let f = d.fit(for: specialty), f >= minFit else { return false }
         }
         if !query.isEmpty && !SearchText.matches(query, in: d) { return false }
         return true
+    }
+
+    /// 「我能用」组合条件（只用已核验字段；任何一项未知都不算）。
+    public static func isUsableForMe(_ d: Dataset) -> Bool {
+        d.individualEligible == true && d.ring == .green && d.feeTier.isFreeForAcademic && d.llmCloudUse == .allowed
     }
 
     /// 筛选并排序：有专科时按匹配度，其次按搜索相关度，再按准入等级（低在前）与英文名。
