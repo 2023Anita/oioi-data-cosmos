@@ -123,6 +123,8 @@ struct HomeView: View {
             Spacer(minLength: 4)
             ModeToggle(mode: Binding(get: { mode }, set: { m in withAnimation(DesignTokens.Motion.spring) { modeRaw = m.rawValue } }))
                 .layoutPriority(1)
+            NewsBellButton()
+                .layoutPriority(1)
             legendButton(text: legendText)
                 .layoutPriority(1)
         }

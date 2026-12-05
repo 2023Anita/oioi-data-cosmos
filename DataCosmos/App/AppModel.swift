@@ -34,6 +34,8 @@ final class AppModel {
     var paths: [AppTab: NavigationPath] = [:]
     /// 最近一次对比台加入失败（已满）——用于提示
     var compareFullNotice = false
+    /// 数据动态（重大变化 / 即将更新）
+    let news: NewsCenter
 
     init(store: LocalStore = LocalStore(), bundle: Bundle = .main) {
         self.store = store
@@ -48,6 +50,7 @@ final class AppModel {
         let catalog = loaded
         self.catalog = catalog
         self.loadError = loadErr
+        self.news = NewsCenter(validIDs: Set(catalog.datasets.map(\.id)), bundle: bundle)
         store.prune(validIDs: Set(catalog.datasets.map(\.id)))
         self.selectedGalaxy = store.lastGalaxy
         self.favorites = store.favorites

@@ -1,7 +1,8 @@
 // OiOi 数据星图 · Data Cosmos
 // Copyright (c) 2026 Lixin Yin. Code: MIT License. Artwork: all rights reserved.
 //
-// 无账号、无网络请求、无分析/追踪 SDK。外部链接只在用户点击时交给系统浏览器打开。
+// 无账号、无分析/追踪 SDK。唯一的网络请求：启动时读取 GitHub Pages 上公开的 news.json（数据动态），不带标识、不上传数据。
+// 外部链接只在用户点击时交给系统浏览器打开。
 
 import SwiftUI
 
@@ -62,6 +63,17 @@ struct RootView: View {
             Button("好", role: .cancel) {}
         } message: {
             Text("先在对比台移除一个，再加入新的数据库。")
+        }
+        .sheet(isPresented: Binding(get: { model.news.showSheet }, set: { model.news.showSheet = $0 })) {
+            NewsSheet { id in
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { model.open(.dataset(id), in: .cosmos) }
+            }
+            .presentationDetents([.large])
+            .presentationBackground(.ultraThinMaterial)
+        }
+        .task {
+            try? await Task.sleep(for: .seconds(1.2))
+            await model.news.refreshAndPresent()
         }
         .overlay(alignment: .top) {
             if let err = model.loadError {
