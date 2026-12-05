@@ -18,8 +18,8 @@
   },
   {
    "file": "china_recheck.json",
-   "records": 39,
-   "matched": 39,
+   "records": 55,
+   "matched": 55,
    "unmatched": 0,
    "generated_at": null
   },
@@ -250,15 +250,17 @@
    "overlays": [
     "openalex_impact.json",
     "china_access.json",
+    "china_recheck.json",
     "fee_tier_base.json"
    ],
    "china_access": {
     "level": "yellow",
-    "note_zh": "PhysioNet 受控库；官方 2025-07-15 公告按 IP/机构屏蔽中国（含港澳）用户访问“部分受控数据集”且未公开清单，中国机构申请可能被拒，境外访问亦不得规避。",
+    "note_zh": "PhysioNet 受控库；官方 2025-07-15 公告按 IP/机构屏蔽中国（含港澳）用户访问“部分受控数据集”且未公开清单，中国机构申请可能被拒，境外访问亦不得规避。 PhysioNet 自 2025-07-15 起依美国司法部数据安全规则（EO 14117），对部分受控库屏蔽来自中国（含港澳）IP 或机构的用户，未公开具体库名单（平台代码按项目单独设置限制），申请前需先确认。",
     "sources": [
-     "https://physionet.org/news/post/data-security-program-1"
+     "https://physionet.org/news/post/data-security-program-1",
+     "https://github.com/MIT-LCP/physionet-build"
     ],
-    "verified_at": "2026-12-03",
+    "verified_at": "2026-12-05",
     "confidence": "medium"
    },
    "fee_tier": "free_cloud_costs",
@@ -400,15 +402,17 @@
    "overlays": [
     "openalex_impact.json",
     "china_access.json",
+    "china_recheck.json",
     "fee_tier_base.json"
    ],
    "china_access": {
     "level": "yellow",
-    "note_zh": "PhysioNet 受控库；官方 2025-07-15 公告按 IP/机构屏蔽中国（含港澳）用户访问“部分受控数据集”且未公开清单，中国机构申请可能被拒，境外访问亦不得规避。",
+    "note_zh": "PhysioNet 受控库；官方 2025-07-15 公告按 IP/机构屏蔽中国（含港澳）用户访问“部分受控数据集”且未公开清单，中国机构申请可能被拒，境外访问亦不得规避。 PhysioNet 自 2025-07-15 起依美国司法部数据安全规则（EO 14117），对部分受控库屏蔽来自中国（含港澳）IP 或机构的用户，未公开具体库名单（平台代码按项目单独设置限制），申请前需先确认。",
     "sources": [
-     "https://physionet.org/news/post/data-security-program-1"
+     "https://physionet.org/news/post/data-security-program-1",
+     "https://github.com/MIT-LCP/physionet-build"
     ],
-    "verified_at": "2026-12-03",
+    "verified_at": "2026-12-05",
     "confidence": "medium"
    },
    "fee_tier": "free_cloud_costs",
@@ -541,15 +545,17 @@
    "overlays": [
     "openalex_impact.json",
     "china_access.json",
+    "china_recheck.json",
     "fee_tier_base.json"
    ],
    "china_access": {
     "level": "yellow",
-    "note_zh": "PhysioNet 受控库；官方 2025-07-15 公告按 IP/机构屏蔽中国（含港澳）用户访问“部分受控数据集”且未公开清单，中国机构申请可能被拒，境外访问亦不得规避。",
+    "note_zh": "PhysioNet 受控库；官方 2025-07-15 公告按 IP/机构屏蔽中国（含港澳）用户访问“部分受控数据集”且未公开清单，中国机构申请可能被拒，境外访问亦不得规避。 PhysioNet 自 2025-07-15 起依美国司法部数据安全规则（EO 14117），对部分受控库屏蔽来自中国（含港澳）IP 或机构的用户，未公开具体库名单（平台代码按项目单独设置限制），申请前需先确认。",
     "sources": [
-     "https://physionet.org/news/post/data-security-program-1"
+     "https://physionet.org/news/post/data-security-program-1",
+     "https://github.com/MIT-LCP/physionet-build"
     ],
-    "verified_at": "2026-12-03",
+    "verified_at": "2026-12-05",
     "confidence": "medium"
    },
    "fee_tier": "free_cloud_costs",
@@ -685,15 +691,17 @@
    "overlays": [
     "openalex_impact.json",
     "china_access.json",
+    "china_recheck.json",
     "fee_tier_base.json"
    ],
    "china_access": {
     "level": "yellow",
-    "note_zh": "PhysioNet 受控库；官方 2025-07-15 公告按 IP/机构屏蔽中国（含港澳）用户访问“部分受控数据集”且未公开清单，中国机构申请可能被拒，境外访问亦不得规避。",
+    "note_zh": "PhysioNet 受控库；官方 2025-07-15 公告按 IP/机构屏蔽中国（含港澳）用户访问“部分受控数据集”且未公开清单，中国机构申请可能被拒，境外访问亦不得规避。 PhysioNet 自 2025-07-15 起依美国司法部数据安全规则（EO 14117），对部分受控库屏蔽来自中国（含港澳）IP 或机构的用户，未公开具体库名单（平台代码按项目单独设置限制），申请前需先确认。",
     "sources": [
-     "https://physionet.org/news/post/data-security-program-1"
+     "https://physionet.org/news/post/data-security-program-1",
+     "https://github.com/MIT-LCP/physionet-build"
     ],
-    "verified_at": "2026-12-03",
+    "verified_at": "2026-12-05",
     "confidence": "medium"
    },
    "fee_tier": "free_cloud_costs",
@@ -834,15 +842,17 @@
    "overlays": [
     "openalex_impact.json",
     "china_access.json",
+    "china_recheck.json",
     "fee_tier_base.json"
    ],
    "china_access": {
     "level": "yellow",
-    "note_zh": "PhysioNet 受控库；官方 2025-07-15 公告按 IP/机构屏蔽中国（含港澳）用户访问“部分受控数据集”且未公开清单，中国机构申请可能被拒，境外访问亦不得规避。",
+    "note_zh": "PhysioNet 受控库；官方 2025-07-15 公告按 IP/机构屏蔽中国（含港澳）用户访问“部分受控数据集”且未公开清单，中国机构申请可能被拒，境外访问亦不得规避。 PhysioNet 自 2025-07-15 起依美国司法部数据安全规则（EO 14117），对部分受控库屏蔽来自中国（含港澳）IP 或机构的用户，未公开具体库名单（平台代码按项目单独设置限制），申请前需先确认。",
     "sources": [
-     "https://physionet.org/news/post/data-security-program-1"
+     "https://physionet.org/news/post/data-security-program-1",
+     "https://github.com/MIT-LCP/physionet-build"
     ],
-    "verified_at": "2026-12-03",
+    "verified_at": "2026-12-05",
     "confidence": "medium"
    },
    "fee_tier": "free_cloud_costs",
@@ -1267,15 +1277,17 @@
    "overlays": [
     "openalex_impact.json",
     "china_access.json",
+    "china_recheck.json",
     "fee_tier_base.json"
    ],
    "china_access": {
     "level": "yellow",
-    "note_zh": "PhysioNet 受控库；数据源自非美国人群（DSP 针对美国人数据），但官方 2025-07-15 屏蔽公告未公开受影响清单，能否获批需以实际申请为准。",
+    "note_zh": "PhysioNet 受控库；数据源自非美国人群（DSP 针对美国人数据），但官方 2025-07-15 屏蔽公告未公开受影响清单，能否获批需以实际申请为准。 PhysioNet 自 2025-07-15 起依美国司法部数据安全规则（EO 14117），对部分受控库屏蔽来自中国（含港澳）IP 或机构的用户，未公开具体库名单（平台代码按项目单独设置限制），申请前需先确认。",
     "sources": [
-     "https://physionet.org/news/post/data-security-program-1"
+     "https://physionet.org/news/post/data-security-program-1",
+     "https://github.com/MIT-LCP/physionet-build"
     ],
-    "verified_at": "2026-12-03",
+    "verified_at": "2026-12-05",
     "confidence": "medium"
    },
    "fee_tier": "free",
@@ -1411,15 +1423,17 @@
    "overlays": [
     "openalex_impact.json",
     "china_access.json",
+    "china_recheck.json",
     "fee_tier_base.json"
    ],
    "china_access": {
     "level": "yellow",
-    "note_zh": "PhysioNet 受控库；数据源自非美国人群（DSP 针对美国人数据），但官方 2025-07-15 屏蔽公告未公开受影响清单，能否获批需以实际申请为准。",
+    "note_zh": "PhysioNet 受控库；数据源自非美国人群（DSP 针对美国人数据），但官方 2025-07-15 屏蔽公告未公开受影响清单，能否获批需以实际申请为准。 PhysioNet 自 2025-07-15 起依美国司法部数据安全规则（EO 14117），对部分受控库屏蔽来自中国（含港澳）IP 或机构的用户，未公开具体库名单（平台代码按项目单独设置限制），申请前需先确认。",
     "sources": [
-     "https://physionet.org/news/post/data-security-program-1"
+     "https://physionet.org/news/post/data-security-program-1",
+     "https://github.com/MIT-LCP/physionet-build"
     ],
-    "verified_at": "2026-12-03",
+    "verified_at": "2026-12-05",
     "confidence": "medium"
    },
    "fee_tier": "free",
@@ -1554,15 +1568,17 @@
    "overlays": [
     "openalex_impact.json",
     "china_access.json",
+    "china_recheck.json",
     "fee_tier_base.json"
    ],
    "china_access": {
     "level": "yellow",
-    "note_zh": "PhysioNet 受控库；数据源自非美国人群（DSP 针对美国人数据），但官方 2025-07-15 屏蔽公告未公开受影响清单，能否获批需以实际申请为准。",
+    "note_zh": "PhysioNet 受控库；数据源自非美国人群（DSP 针对美国人数据），但官方 2025-07-15 屏蔽公告未公开受影响清单，能否获批需以实际申请为准。 PhysioNet 自 2025-07-15 起依美国司法部数据安全规则（EO 14117），对部分受控库屏蔽来自中国（含港澳）IP 或机构的用户，未公开具体库名单（平台代码按项目单独设置限制），申请前需先确认。",
     "sources": [
-     "https://physionet.org/news/post/data-security-program-1"
+     "https://physionet.org/news/post/data-security-program-1",
+     "https://github.com/MIT-LCP/physionet-build"
     ],
-    "verified_at": "2026-12-03",
+    "verified_at": "2026-12-05",
     "confidence": "medium"
    },
    "fee_tier": "free_cloud_costs",
@@ -1690,15 +1706,17 @@
    "overlays": [
     "openalex_impact.json",
     "china_access.json",
+    "china_recheck.json",
     "fee_tier_base.json"
    ],
    "china_access": {
     "level": "yellow",
-    "note_zh": "PhysioNet 受控库；数据源自非美国人群（DSP 针对美国人数据），但官方 2025-07-15 屏蔽公告未公开受影响清单，能否获批需以实际申请为准。",
+    "note_zh": "PhysioNet 受控库；数据源自非美国人群（DSP 针对美国人数据），但官方 2025-07-15 屏蔽公告未公开受影响清单，能否获批需以实际申请为准。 PhysioNet 自 2025-07-15 起依美国司法部数据安全规则（EO 14117），对部分受控库屏蔽来自中国（含港澳）IP 或机构的用户，未公开具体库名单（平台代码按项目单独设置限制），申请前需先确认。",
     "sources": [
-     "https://physionet.org/news/post/data-security-program-1"
+     "https://physionet.org/news/post/data-security-program-1",
+     "https://github.com/MIT-LCP/physionet-build"
     ],
-    "verified_at": "2026-12-03",
+    "verified_at": "2026-12-05",
     "confidence": "medium"
    },
    "fee_tier": "free_cloud_costs",
@@ -1822,15 +1840,17 @@
    "overlays": [
     "openalex_impact.json",
     "china_access.json",
+    "china_recheck.json",
     "fee_tier_base.json"
    ],
    "china_access": {
     "level": "yellow",
-    "note_zh": "PhysioNet 受控库；数据源自非美国人群（DSP 针对美国人数据），但官方 2025-07-15 屏蔽公告未公开受影响清单，能否获批需以实际申请为准。",
+    "note_zh": "PhysioNet 受控库；数据源自非美国人群（DSP 针对美国人数据），但官方 2025-07-15 屏蔽公告未公开受影响清单，能否获批需以实际申请为准。 PhysioNet 自 2025-07-15 起依美国司法部数据安全规则（EO 14117），对部分受控库屏蔽来自中国（含港澳）IP 或机构的用户，未公开具体库名单（平台代码按项目单独设置限制），申请前需先确认。",
     "sources": [
-     "https://physionet.org/news/post/data-security-program-1"
+     "https://physionet.org/news/post/data-security-program-1",
+     "https://github.com/MIT-LCP/physionet-build"
     ],
-    "verified_at": "2026-12-03",
+    "verified_at": "2026-12-05",
     "confidence": "medium"
    },
    "fee_tier": "free",
@@ -2107,15 +2127,17 @@
    "overlays": [
     "openalex_impact.json",
     "china_access.json",
+    "china_recheck.json",
     "fee_tier_base.json"
    ],
    "china_access": {
     "level": "yellow",
-    "note_zh": "PhysioNet 受控库；数据源自非美国人群（DSP 针对美国人数据），但官方 2025-07-15 屏蔽公告未公开受影响清单，能否获批需以实际申请为准。",
+    "note_zh": "PhysioNet 受控库；数据源自非美国人群（DSP 针对美国人数据），但官方 2025-07-15 屏蔽公告未公开受影响清单，能否获批需以实际申请为准。 PhysioNet 自 2025-07-15 起依美国司法部数据安全规则（EO 14117），对部分受控库屏蔽来自中国（含港澳）IP 或机构的用户，未公开具体库名单（平台代码按项目单独设置限制），申请前需先确认。",
     "sources": [
-     "https://physionet.org/news/post/data-security-program-1"
+     "https://physionet.org/news/post/data-security-program-1",
+     "https://github.com/MIT-LCP/physionet-build"
     ],
-    "verified_at": "2026-12-03",
+    "verified_at": "2026-12-05",
     "confidence": "medium"
    },
    "fee_tier": "free_cloud_costs",
@@ -6223,15 +6245,17 @@
    "overlays": [
     "openalex_impact.json",
     "china_access.json",
+    "china_recheck.json",
     "fee_tier_base.json"
    ],
    "china_access": {
     "level": "yellow",
-    "note_zh": "PhysioNet Restricted 库（注册+签 DUA）；官方 DSP 公告对“部分受控数据集”屏蔽中国用户且未列清单，存在被拒可能。",
+    "note_zh": "PhysioNet Restricted 库（注册+签 DUA）；官方 DSP 公告对“部分受控数据集”屏蔽中国用户且未列清单，存在被拒可能。 PhysioNet 自 2025-07-15 起依美国司法部数据安全规则（EO 14117），对部分受控库屏蔽来自中国（含港澳）IP 或机构的用户，未公开具体库名单（平台代码按项目单独设置限制），申请前需先确认。",
     "sources": [
-     "https://physionet.org/news/post/data-security-program-1"
+     "https://physionet.org/news/post/data-security-program-1",
+     "https://github.com/MIT-LCP/physionet-build"
     ],
-    "verified_at": "2026-12-03",
+    "verified_at": "2026-12-05",
     "confidence": "medium"
    },
    "fee_tier": "free",
@@ -21505,17 +21529,19 @@
    "overlays": [
     "openalex_impact.json",
     "china_access.json",
+    "china_recheck.json",
     "gap_fill.json",
     "fee_tier_base.json",
     "use_recheck.json"
    ],
    "china_access": {
     "level": "yellow",
-    "note_zh": "PhysioNet 受控库；官方 2025-07-15 公告按 IP/机构屏蔽中国（含港澳）用户访问“部分受控数据集”且未公开清单，中国机构申请可能被拒，境外访问亦不得规避。",
+    "note_zh": "PhysioNet 受控库；官方 2025-07-15 公告按 IP/机构屏蔽中国（含港澳）用户访问“部分受控数据集”且未公开清单，中国机构申请可能被拒，境外访问亦不得规避。 PhysioNet 自 2025-07-15 起依美国司法部数据安全规则（EO 14117），对部分受控库屏蔽来自中国（含港澳）IP 或机构的用户，未公开具体库名单（平台代码按项目单独设置限制），申请前需先确认。",
     "sources": [
-     "https://physionet.org/news/post/data-security-program-1"
+     "https://physionet.org/news/post/data-security-program-1",
+     "https://github.com/MIT-LCP/physionet-build"
     ],
-    "verified_at": "2026-12-03",
+    "verified_at": "2026-12-05",
     "confidence": "medium"
    },
    "field_sources": {
@@ -22232,17 +22258,19 @@
    "overlays": [
     "openalex_impact.json",
     "china_access.json",
+    "china_recheck.json",
     "gap_fill.json",
     "fee_tier_base.json",
     "use_recheck.json"
    ],
    "china_access": {
     "level": "yellow",
-    "note_zh": "PhysioNet 受控库；数据源自非美国人群（DSP 针对美国人数据），但官方 2025-07-15 屏蔽公告未公开受影响清单，能否获批需以实际申请为准。",
+    "note_zh": "PhysioNet 受控库；数据源自非美国人群（DSP 针对美国人数据），但官方 2025-07-15 屏蔽公告未公开受影响清单，能否获批需以实际申请为准。 PhysioNet 自 2025-07-15 起依美国司法部数据安全规则（EO 14117），对部分受控库屏蔽来自中国（含港澳）IP 或机构的用户，未公开具体库名单（平台代码按项目单独设置限制），申请前需先确认。",
     "sources": [
-     "https://physionet.org/news/post/data-security-program-1"
+     "https://physionet.org/news/post/data-security-program-1",
+     "https://github.com/MIT-LCP/physionet-build"
     ],
-    "verified_at": "2026-12-03",
+    "verified_at": "2026-12-05",
     "confidence": "medium"
    },
    "field_sources": {
@@ -22408,17 +22436,19 @@
    "overlays": [
     "openalex_impact.json",
     "china_access.json",
+    "china_recheck.json",
     "gap_fill.json",
     "fee_tier_base.json",
     "use_recheck.json"
    ],
    "china_access": {
     "level": "yellow",
-    "note_zh": "PhysioNet Restricted 库（注册+签 DUA）；官方 DSP 公告对“部分受控数据集”屏蔽中国用户且未列清单，存在被拒可能。",
+    "note_zh": "PhysioNet Restricted 库（注册+签 DUA）；官方 DSP 公告对“部分受控数据集”屏蔽中国用户且未列清单，存在被拒可能。 PhysioNet 自 2025-07-15 起依美国司法部数据安全规则（EO 14117），对部分受控库屏蔽来自中国（含港澳）IP 或机构的用户，未公开具体库名单（平台代码按项目单独设置限制），申请前需先确认。",
     "sources": [
-     "https://physionet.org/news/post/data-security-program-1"
+     "https://physionet.org/news/post/data-security-program-1",
+     "https://github.com/MIT-LCP/physionet-build"
     ],
-    "verified_at": "2026-12-03",
+    "verified_at": "2026-12-05",
     "confidence": "medium"
    },
    "field_sources": {
@@ -28177,17 +28207,19 @@
    "overlays": [
     "openalex_impact.json",
     "china_access.json",
+    "china_recheck.json",
     "gap_fill.json",
     "fee_tier_base.json",
     "use_recheck.json"
    ],
    "china_access": {
     "level": "yellow",
-    "note_zh": "PhysioNet 受控库；官方 2025-07-15 公告按 IP/机构屏蔽中国（含港澳）用户访问“部分受控数据集”且未公开清单，中国机构申请可能被拒，境外访问亦不得规避。",
+    "note_zh": "PhysioNet 受控库；官方 2025-07-15 公告按 IP/机构屏蔽中国（含港澳）用户访问“部分受控数据集”且未公开清单，中国机构申请可能被拒，境外访问亦不得规避。 PhysioNet 自 2025-07-15 起依美国司法部数据安全规则（EO 14117），对部分受控库屏蔽来自中国（含港澳）IP 或机构的用户，未公开具体库名单（平台代码按项目单独设置限制），申请前需先确认。",
     "sources": [
-     "https://physionet.org/news/post/data-security-program-1"
+     "https://physionet.org/news/post/data-security-program-1",
+     "https://github.com/MIT-LCP/physionet-build"
     ],
-    "verified_at": "2026-12-03",
+    "verified_at": "2026-12-05",
     "confidence": "medium"
    },
    "field_sources": {
