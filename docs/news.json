@@ -1,0 +1,291 @@
+{
+ "schema": 1,
+ "updated": "2026-12-05",
+ "items": [
+  {
+   "id": "2026-12-seer-research-plus",
+   "date": "2026-12-05",
+   "kind": "major",
+   "category": "access",
+   "dataset_ids": [
+    "seer"
+   ],
+   "title": {
+    "zh": "SEER 中国可及性改为黄色",
+    "en": "SEER now marked yellow for China",
+    "ja": "SEER の中国アクセスを黄に変更"
+   },
+   "body": {
+    "zh": "基础 SEER Research Data 仍可申请；Research Plus、专项数据库和 NCCR 要求申请人不在“受关注国家”，中国（含港澳）不能申请。",
+    "en": "Basic SEER Research Data is still available. Research Plus, the specialized databases and NCCR require requesters outside countries of concern, which excludes China (incl. Hong Kong and Macau).",
+    "ja": "基本の SEER Research Data は引き続き申請可能。Research Plus・特別データベース・NCCR は懸念国（中国・香港・マカオを含む）からは申請できません。"
+   },
+   "source": "https://seer.cancer.gov/data/access-policy.html",
+   "verified_at": "2026-12-05"
+  },
+  {
+   "id": "2025-07-oasis-china",
+   "date": "2026-12-05",
+   "kind": "major",
+   "category": "access",
+   "dataset_ids": [
+    "oasis"
+   ],
+   "title": {
+    "zh": "OASIS 不受理中国机构申请",
+    "en": "OASIS no longer accepts applicants from China",
+    "ja": "OASIS は中国の機関からの申請を受け付けず"
+   },
+   "body": {
+    "zh": "OASIS 官方申请表写明不受理中国（含港澳）等“受关注国家”机构的申请，已改为红色。",
+    "en": "The official OASIS request form says it will not accept applications from institutions in China (incl. Hong Kong and Macau) or other countries of concern. Now marked red.",
+    "ja": "OASIS の公式申請フォームは、中国（香港・マカオを含む）など懸念国の機関からの申請を受け付けないと明記。赤に変更しました。"
+   },
+   "source": "https://sites.wustl.edu/oasisbrains/request-access/",
+   "verified_at": "2026-12-05"
+  },
+  {
+   "id": "2025-07-tcia-controlled",
+   "date": "2025-07-08",
+   "kind": "major",
+   "category": "access",
+   "dataset_ids": [
+    "tcia"
+   ],
+   "title": {
+    "zh": "TCIA 受控集合改走 dbGaP",
+    "en": "TCIA controlled collections moved to dbGaP",
+    "ja": "TCIA の制限付きコレクションは dbGaP 経由に"
+   },
+   "body": {
+    "zh": "含面部影像和临床试验的受控集合已转到 NCI 的 dbGaP 受控通道，中国机构无法申请；开放集合照常下载。已改为黄色。",
+    "en": "Controlled collections (face-containing images, clinical-trial sets) now require dbGaP access through NCI, which institutions in China cannot get. Open collections still download normally. Now marked yellow.",
+    "ja": "顔画像や臨床試験を含む制限付きコレクションは NCI の dbGaP 経由となり、中国の機関は申請できません。公開コレクションは従来どおり。黄に変更しました。"
+   },
+   "source": "https://www.cancerimagingarchive.net/nih-controlled-data-access-policy",
+   "verified_at": "2026-12-05"
+  },
+  {
+   "id": "2025-07-physionet-dsp",
+   "date": "2025-07-15",
+   "kind": "major",
+   "category": "access",
+   "dataset_ids": [
+    "mimic-iv",
+    "mimic-iii",
+    "mimic-cxr",
+    "eicu-crd"
+   ],
+   "title": {
+    "zh": "PhysioNet 部分受控库可能屏蔽中国用户",
+    "en": "PhysioNet may block China users from some controlled datasets",
+    "ja": "PhysioNet の一部制限データは中国から利用不可の可能性"
+   },
+   "body": {
+    "zh": "依美国司法部数据安全规则，PhysioNet 按 IP 或所属机构对部分受控库屏蔽中国（含港澳）用户，未公开具体名单。MIMIC 等申请前请先确认。",
+    "en": "Under the US DOJ Data Security Program, PhysioNet blocks users connecting from or affiliated with China (incl. Hong Kong and Macau) from some controlled datasets. The list isn't public, so check before applying for MIMIC and similar datasets.",
+    "ja": "米司法省のデータセキュリティ規則により、PhysioNet は一部の制限データで中国（香港・マカオを含む）の IP・所属からのアクセスを遮断。対象は非公開のため、MIMIC などは申請前に確認を。"
+   },
+   "source": "https://physionet.org/news/post/data-security-program-1",
+   "verified_at": "2026-12-05"
+  },
+  {
+   "id": "2025-04-nih-cadr",
+   "date": "2025-04-04",
+   "kind": "major",
+   "category": "policy",
+   "dataset_ids": [
+    "dbgap",
+    "abcd",
+    "n3c",
+    "tcga-gdc",
+    "gtex",
+    "framingham-heart-study",
+    "aric",
+    "shhs"
+   ],
+   "title": {
+    "zh": "NIH 受控库禁止中国机构访问",
+    "en": "NIH controlled-access repositories closed to institutions in China",
+    "ja": "NIH の制限付きリポジトリは中国の機関に閉鎖"
+   },
+   "body": {
+    "zh": "NIH 自 2025-04-04 起禁止中国（含港澳）等“受关注国家”机构访问其受控数据库，包括 dbGaP、AnVIL、GDC、NDA（ABCD）、BioLINCC、N3C 等；开放层不受影响。",
+    "en": "Since 2025-04-04, NIH bars institutions in countries of concern, including China (Hong Kong and Macau too), from its controlled-access repositories such as dbGaP, AnVIL, GDC, NDA (ABCD), BioLINCC and N3C. Open tiers are not affected.",
+    "ja": "NIH は 2025-04-04 以降、中国（香港・マカオを含む）など懸念国の機関による制限付きリポジトリ（dbGaP、AnVIL、GDC、NDA（ABCD）、BioLINCC、N3C など）へのアクセスを禁止。公開層は対象外です。"
+   },
+   "source": "https://grants.nih.gov/grants/guide/notice-files/NOT-OD-25-083.html",
+   "verified_at": "2026-12-05"
+  },
+  {
+   "id": "2026-ukb-paused",
+   "date": "2026-12-05",
+   "kind": "major",
+   "category": "paused",
+   "dataset_ids": [
+    "uk-biobank",
+    "ukb-imaging"
+   ],
+   "title": {
+    "zh": "UK Biobank 暂停受理新申请",
+    "en": "UK Biobank has paused new applications",
+    "ja": "UK Biobank が新規申請を一時停止"
+   },
+   "body": {
+    "zh": "官方页面显示新项目申请目前暂停，计划 2026 年底重开。已有项目不受影响。",
+    "en": "The official page says new applications are paused, with reopening planned for late 2026. Existing projects are not affected.",
+    "ja": "公式ページによると新規申請は一時停止中で、2026 年末に再開予定。既存プロジェクトには影響しません。"
+   },
+   "source": "https://www.ukbiobank.ac.uk/use-our-data/apply-for-access",
+   "verified_at": "2026-12-05"
+  },
+  {
+   "id": "2026-n2c2-unavailable",
+   "date": "2026-12-05",
+   "kind": "major",
+   "category": "paused",
+   "dataset_ids": [
+    "n2c2-i2b2-nlp"
+   ],
+   "title": {
+    "zh": "n2c2 数据暂不开放",
+    "en": "n2c2 data temporarily unavailable",
+    "ja": "n2c2 データは一時提供停止"
+   },
+   "body": {
+    "zh": "哈佛 DBMI 门户显示 n2c2 数据“Temporarily Unavailable”，暂不开放注册。",
+    "en": "The Harvard DBMI portal lists the n2c2 data as \"Temporarily Unavailable\" and registration is closed.",
+    "ja": "ハーバード DBMI ポータルでは n2c2 データが「Temporarily Unavailable」となり、登録を停止しています。"
+   },
+   "source": "https://portal.dbmi.hms.harvard.edu/projects/n2c2-nlp/",
+   "verified_at": "2026-12-05"
+  },
+  {
+   "id": "2026-drugbank-academic-paused",
+   "date": "2026-12-05",
+   "kind": "major",
+   "category": "paused",
+   "dataset_ids": [
+    "drugbank"
+   ],
+   "title": {
+    "zh": "DrugBank 学术下载暂停",
+    "en": "DrugBank academic downloads paused",
+    "ja": "DrugBank の学術ダウンロードを一時停止"
+   },
+   "body": {
+    "zh": "DrugBank 官方 releases 页显示学术数据集下载目前暂停。",
+    "en": "DrugBank's official releases page says academic dataset downloads are currently paused.",
+    "ja": "DrugBank 公式リリースページによると、学術向けデータセットのダウンロードは現在停止中です。"
+   },
+   "source": "https://go.drugbank.com/releases/latest",
+   "verified_at": "2026-12-05"
+  },
+  {
+   "id": "2026-11-abcd-7-1",
+   "date": "2026-11-11",
+   "kind": "major",
+   "category": "release",
+   "dataset_ids": [
+    "abcd"
+   ],
+   "title": {
+    "zh": "ABCD 7.1 发布",
+    "en": "ABCD 7.1 released",
+    "ja": "ABCD 7.1 公開"
+   },
+   "body": {
+    "zh": "ABCD Study 于 2026-11-11 发布 7.1 补丁版。",
+    "en": "The ABCD Study released patch version 7.1 on 2026-11-11.",
+    "ja": "ABCD Study は 2026-11-11 にパッチ版 7.1 を公開しました。"
+   },
+   "source": "https://docs.abcdstudy.org/latest/documentation/release_notes/",
+   "verified_at": "2026-12-05"
+  },
+  {
+   "id": "2026-01-gtex-v11",
+   "date": "2026-01-16",
+   "kind": "major",
+   "category": "release",
+   "dataset_ids": [
+    "gtex"
+   ],
+   "title": {
+    "zh": "GTEx V11 发布",
+    "en": "GTEx V11 released",
+    "ja": "GTEx V11 公開"
+   },
+   "body": {
+    "zh": "Adult GTEx V11 于 2026-01-16 发布，bulk RNA-seq 文件 2026-05-28 更新。",
+    "en": "Adult GTEx V11 was released on 2026-01-16, with bulk RNA-seq files updated on 2026-05-28.",
+    "ja": "Adult GTEx V11 は 2026-01-16 に公開、bulk RNA-seq ファイルは 2026-05-28 に更新されました。"
+   },
+   "source": "https://gtexportal.org/home/home/news?id=610",
+   "verified_at": "2026-12-05"
+  },
+  {
+   "id": "upcoming-ukb-reopen",
+   "date": "2026-12-05",
+   "kind": "upcoming",
+   "category": "access",
+   "dataset_ids": [
+    "uk-biobank",
+    "ukb-imaging"
+   ],
+   "title": {
+    "zh": "UK Biobank 计划 2026 年底重开申请",
+    "en": "UK Biobank plans to reopen applications in late 2026",
+    "ja": "UK Biobank は 2026 年末に申請再開予定"
+   },
+   "body": {
+    "zh": "可以先完成研究者注册，重开后再提交项目申请。",
+    "en": "You can register as a researcher now and submit a project once applications reopen.",
+    "ja": "研究者登録を先に済ませ、再開後にプロジェクトを申請できます。"
+   },
+   "source": "https://www.ukbiobank.ac.uk/use-our-data/apply-for-access",
+   "verified_at": "2026-12-05"
+  },
+  {
+   "id": "upcoming-ckb-outcomes",
+   "date": "2026-12-05",
+   "kind": "upcoming",
+   "category": "release",
+   "dataset_ids": [
+    "china-kadoorie-biobank"
+   ],
+   "title": {
+    "zh": "CKB 2019–2024 结局数据待发布",
+    "en": "CKB 2019–2024 outcome data coming",
+    "ja": "CKB 2019–2024 年のアウトカムデータ公開予定"
+   },
+   "body": {
+    "zh": "中国慢性病前瞻性研究的结局随访目前截至 2019-01-01，官方称 2019–2024 结局数据“将适时发布”，尚无具体日期。",
+    "en": "CKB outcome follow-up currently ends on 2019-01-01. The official page says 2019–2024 outcome data will be released \"in due course\", with no date yet.",
+    "ja": "CKB のアウトカム追跡は現在 2019-01-01 まで。公式は 2019–2024 年のデータを「適時公開」としており、日付は未定です。"
+   },
+   "source": "https://www.ckbiobank.org/data-access/data-overview",
+   "verified_at": "2026-12-05"
+  },
+  {
+   "id": "upcoming-hunt5",
+   "date": "2026-12-05",
+   "kind": "upcoming",
+   "category": "release",
+   "dataset_ids": [
+    "hunt"
+   ],
+   "title": {
+    "zh": "HUNT5 计划 2028–2030 开展",
+    "en": "HUNT5 planned for 2028–2030",
+    "ja": "HUNT5 は 2028–2030 年に実施予定"
+   },
+   "body": {
+    "zh": "目前最新一轮是 HUNT4（2017–2019），下一轮 HUNT5 计划于 2028–2030 年开展。",
+    "en": "The latest round is HUNT4 (2017–2019). The next round, HUNT5, is planned for 2028–2030.",
+    "ja": "最新は HUNT4（2017–2019）。次回 HUNT5 は 2028–2030 年に実施予定です。"
+   },
+   "source": "https://www.ntnu.no/hunt5",
+   "verified_at": "2026-12-05"
+  }
+ ]
+}
