@@ -99,7 +99,7 @@ META = {
     "version": "1.0.2",
     "build": "12",
     "copyright": "2026 Lixin Yin",
-    "releaseType": "MANUAL",  # 1.0.2: owner has not authorized automatic release
+    "releaseType": "AFTER_APPROVAL",  # owner 2026-12-05 13:39: 1.0.2 release automatically once approved (this version only)
     "primaryCategory": "REFERENCE",
     "secondaryCategory": "EDUCATION",
     "privacyPolicyUrl": "https://2023anita.github.io/oioi-data-cosmos/privacy.html",

@@ -354,6 +354,20 @@ def step_release(aid):
     version(aid)
 
 
+def step_releasetype(aid):
+    """Set only releaseType (from metadata.json) on the version with META's versionString, e.g. while WAITING_FOR_REVIEW."""
+    d = call("GET", f"/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS&limit=10")
+    vs = [v for v in d["data"] if v["attributes"]["versionString"] == META["version"]]
+    if not vs:
+        sys.exit("No version " + META["version"])
+    v = vs[0]
+    rt = META.get("releaseType", "MANUAL")
+    r = call("PATCH", f"/v1/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"],
+             "attributes": {"releaseType": rt}}})
+    print("releaseType ->", rt, "ok" if r is not None else "FAILED")
+    version(aid)
+
+
 if __name__ == "__main__":
     steps = (sys.argv[1] if len(sys.argv) > 1 else "check").split(",")
     a = app()
